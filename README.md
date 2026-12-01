@@ -1,247 +1,205 @@
-# SENTINEL 🛡️
+ <div align="center">
 
-### Autonomous Infrastructure Monitoring & Incident Response Platform
+# 🛡️ SENTINEL
 
-SENTINEL is an infrastructure monitoring platform designed to monitor application hosts, collect system metrics, detect unhealthy behaviour, and support structured incident response.
+### *Autonomous Infrastructure Monitoring & Incident Response Platform*
 
-It uses a lightweight monitoring agent to collect host-level metrics such as CPU, memory, and disk usage. The collected data is sent to a FastAPI backend, where it can be validated, stored, analyzed, and used to detect potential infrastructure issues.
+A **Python-powered infrastructure monitoring platform** that collects system metrics, monitors application hosts, detects unhealthy behaviour, and supports structured incident response.
 
-The long-term goal is to build a reliable platform that can identify infrastructure problems, provide evidence-based insights, and support safe, controlled self-healing actions.
+<p align="center">
+  <strong>Monitor. Detect. Investigate. Respond.</strong>
+</p>
+
+![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql)
+![Supabase](https://img.shields.io/badge/Database-Supabase-3ECF8E?logo=supabase)
+![SQLAlchemy](https://img.shields.io/badge/ORM-SQLAlchemy-D71F00)
+![Alembic](https://img.shields.io/badge/Migrations-Alembic-6BA81E)
+![Status](https://img.shields.io/badge/Status-In_Development-orange)
+
+<p align="center">
+  <strong>Infrastructure problems should be detected before they become major incidents.</strong><br>
+  SENTINEL aims to make infrastructure monitoring and incident response more reliable, structured, and intelligent.
+</p>
+
+</div>
 
 ---
 
-## 🎯 Project Goals
+# 📖 Overview
 
-- Monitor infrastructure health through system metrics.
-- Collect CPU, memory, and disk usage through lightweight agents.
-- Store and retrieve monitoring data efficiently.
-- Detect abnormal behaviour using configurable rules.
-- Generate incidents with supporting evidence.
-- Provide operators with incident acknowledgement and resolution workflows.
-- Gradually introduce safe, controlled self-healing capabilities.
+Modern applications depend on reliable infrastructure. High CPU usage, memory exhaustion, disk pressure, and unexpected service failures can affect application availability.
 
-## 🏗️ Architecture
+**SENTINEL** is designed to monitor infrastructure health through lightweight monitoring agents that collect host-level metrics such as CPU, memory, and disk usage.
+
+The collected metrics are sent to a FastAPI backend, where they can be validated, stored, analyzed, and used to identify potential infrastructure issues.
+
+The long-term vision is to evolve SENTINEL into an intelligent incident-response platform that provides evidence-based insights and supports safe, controlled self-healing actions.
+
+---
+
+# 🌟 Project Highlights
+
+- 🖥️ Infrastructure and host-level monitoring
+- 📊 CPU, memory, and disk usage collection
+- ⚡ FastAPI-powered backend
+- 🗄️ PostgreSQL database with Supabase
+- 🔄 SQLAlchemy ORM and Alembic migrations
+- 🔍 Agent registration and retrieval APIs
+- 🚨 Planned rule-based incident detection
+- 🤖 Future AI-powered infrastructure insights
+- 🛡️ Safe and controlled self-healing vision
+
+---
+
+# ✨ Features
+
+## 🖥️ Agent Management
+
+SENTINEL maintains a registry of monitoring agents.
+
+- Register new monitoring agents.
+- Retrieve all registered agents.
+- Retrieve a specific agent using its ID.
+- Track agent hostname and status.
+- Extend agent management with update and delete operations.
+
+## 🗄️ Database Management
+
+- PostgreSQL database hosted on Supabase.
+- SQLAlchemy 2.x for database interaction.
+- Alembic for database schema migrations.
+- Structured Agent and Metric database models.
+- Database readiness monitoring.
+
+## ❤️ Health Monitoring
+
+- Application liveness endpoint.
+- Database readiness endpoint.
+- Database connectivity verification.
+
+## 🚨 Incident Management — Planned
+
+- Configurable monitoring rules.
+- Abnormal behaviour detection.
+- Incident generation with supporting evidence.
+- Incident acknowledgement and resolution workflows.
+
+---
+
+# 🧠 How It Works
+
+The planned SENTINEL architecture:
 
 ```text
-Monitored Host
-     |
-     v
-Monitoring Agent
-     |
-     | CPU / Memory / Disk Metrics
-     v
-FastAPI Backend
-     |
-     v
-Data Validation
-     |
-     v
-PostgreSQL Database
-     |
-     v
-Rule Evaluation
-     |
-     v
-Incident Detection
-     |
-     v
-Operator Response
+                 Monitored Host
+                       |
+                       ▼
+                Monitoring Agent
+                       |
+             CPU / Memory / Disk
+                       |
+                       ▼
+                 FastAPI Backend
+                       |
+                       ▼
+                 Data Validation
+                       |
+                       ▼
+               PostgreSQL Database
+                    (Supabase)
+                       |
+                       ▼
+                 Rule Evaluation
+                       |
+                       ▼
+                Incident Detection
+                       |
+                       ▼
+                 Operator Response
+                       |
+                       ▼
+              Safe Self-Healing
+                 (Future Scope)
 ```
 
-## 🛠️ Tech Stack
+---
 
-| Component | Technology |
+# 🏗️ Tech Stack
+
+| Category | Technology |
 |---|---|
-| Backend | Python, FastAPI |
+| Programming Language | Python |
+| Backend Framework | FastAPI |
 | Database | PostgreSQL (Supabase) |
 | ORM | SQLAlchemy 2.x |
 | Database Migrations | Alembic |
 | Database Driver | pg8000 |
-| Validation | Pydantic |
+| Data Validation | Pydantic |
 | Configuration | Pydantic Settings |
 | Monitoring Agent | Python, psutil (planned) |
 | HTTP Communication | HTTPX |
 | Background Jobs | Redis, Celery/RQ (planned) |
 | Testing | pytest, HTTPX |
-| Deployment | Docker, AWS (planned) |
+| Containerization | Docker (planned) |
+| Cloud Deployment | AWS (planned) |
 | AI Integration | Groq (planned) |
 
-## 📌 Current Development Status
+---
 
-**Phase 1 — Backend Core**
+# 🔌 API Endpoints
 
-SENTINEL is currently under active development. The initial backend foundation and database migration workflow have been implemented.
+The initial Agent Management APIs are implemented.
 
-### Completed
+| Method | Endpoint | Description | Status |
+|---|---|---|---|
+| GET | `/health/live` | Check application health | ✅ |
+| GET | `/health/ready` | Check database connectivity | ✅ |
+| POST | `/agents` | Register a new agent | ✅ |
+| GET | `/agents` | Retrieve all agents | ✅ |
+| GET | `/agents/{agent_id}` | Retrieve an agent by ID | ✅ |
+| PATCH | `/agents/{agent_id}` | Update agent details | ⏳ |
+| DELETE | `/agents/{agent_id}` | Delete an agent | ⏳ |
 
-- [x] Initial FastAPI application setup
-- [x] Application liveness endpoint
-- [x] Database readiness endpoint
-- [x] PostgreSQL connection configuration
-- [x] Supabase PostgreSQL integration
-- [x] SQLAlchemy 2.x declarative base
-- [x] Initial Agent model
-- [x] Initial Metric model
-- [x] Model import verification
-- [x] Alembic initialization and configuration
-- [x] Initial database migration generated
-- [x] Agent and Metric tables created through Alembic
-- [x] Migration successfully applied to Supabase
-- [x] Alembic migration version tracking
-- [x] Initial database migration committed and pushed to GitHub
+### Example: Register an Agent
 
-### Database Tables
+**Request**
 
-| Table | Purpose |
-|---|---|
-| `agents` | Stores monitoring agent information |
-| `metrics` | Stores CPU, memory, and disk usage metrics |
-| `alembic_version` | Tracks applied database migrations |
-
-### In Progress / Upcoming
-
-- [ ] Service registry and Service model
-- [ ] CRUD APIs
-- [ ] Authentication and authorization
-- [ ] Agent metric ingestion API
-- [ ] Database integration tests
-- [ ] Monitoring agent implementation
-- [ ] Alert rules and incident management
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-Make sure you have the following installed:
-
-- Python 3.12+
-- PostgreSQL database or Supabase project
-- Git
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Harshit-pundir/Sentinel.git
-cd Sentinel
+```http
+POST /agents
 ```
 
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
+```json
+{
+  "hostname": "server-01",
+  "status": "online"
+}
 ```
 
-Activate it:
+**Example Response**
 
-**Windows PowerShell**
-
-```powershell
-.venv\Scripts\Activate.ps1
+```json
+{
+  "id": 1,
+  "hostname": "server-01",
+  "status": "online"
+}
 ```
 
-**Linux / macOS**
+### API Documentation
 
-```bash
-source .venv/bin/activate
-```
+FastAPI automatically generates interactive API documentation.
 
-### 3. Install dependencies
+- **Swagger UI:** `http://127.0.0.1:8000/docs`
+- **ReDoc:** `http://127.0.0.1:8000/redoc`
 
-```bash
-python -m pip install -r requirements.txt
-```
+---
 
-### 4. Configure environment variables
-
-Create a `.env` file in the project root:
-
-```env
-APP_NAME=Sentinel
-DATABASE_URL=postgresql+pg8000://USER:PASSWORD@HOST:5432/DATABASE
-DEBUG=True
-```
-
-Replace the database placeholders with your PostgreSQL or Supabase connection details.
-
-**Important:**
-- Never commit your `.env` file.
-- Never expose database credentials publicly.
-- Keep `.env` in `.gitignore`.
-- Use the appropriate database connection details for your environment.
-
-### 5. Apply database migrations
-
-Initialize or update the database schema using Alembic:
-
-```bash
-python -m alembic upgrade head
-```
-
-Check the currently applied migration:
-
-```bash
-python -m alembic current
-```
-
-To generate a migration after changing SQLAlchemy models:
-
-```bash
-python -m alembic revision --autogenerate -m "Describe your changes"
-```
-
-Review generated migration files before applying them.
-
-### 6. Run the application
-
-```bash
-python -m uvicorn app.main:app --reload
-```
-
-If your local Windows environment has trouble loading the optional `httptools` extension, use:
-
-```bash
-python -m uvicorn app.main:app --reload --http h11
-```
-
-### 7. Verify the application
-
-Once the server is running, open:
-
-| Endpoint | Purpose |
-|---|---|
-| `/health/live` | Checks whether the application is running |
-| `/health/ready` | Checks whether the database is reachable |
-| `/docs` | Interactive Swagger API documentation |
-
-## 🗺️ Development Roadmap
-
-| Phase | Focus | Status |
-|---|---|---|
-| Phase 1 | Backend Core, Database, APIs, Authentication | 🚧 In Progress |
-| Phase 2 | Redis and Background Jobs | ⏳ Planned |
-| Phase 3 | Monitoring Agent and Real-time Metrics | ⏳ Planned |
-| Phase 4 | Docker and Containerization | ⏳ Planned |
-| Phase 5 | CI/CD with GitHub Actions | ⏳ Planned |
-| Phase 6 | AWS Deployment | ⏳ Planned |
-| Phase 7 | AI-powered Insights and Safe Self-Healing | ⏳ Planned |
-
-## 🔐 Security Principles
-
-SENTINEL aims to follow these principles as the platform evolves:
-
-- Secure agent authentication.
-- Least-privilege access.
-- Evidence-based incident analysis.
-- Allowlisted remediation actions.
-- Human approval for sensitive operations.
-- Audit logging for important actions.
-
-AI-generated recommendations will not be allowed to execute arbitrary system commands.
-
-## 📂 Project Structure
+# 📂 Project Structure
 
 ```text
-sentinel/
+Sentinel/
 │
 ├── alembic/
 │   ├── versions/
@@ -262,6 +220,9 @@ sentinel/
 │   │   ├── agent.py
 │   │   └── metric.py
 │   │
+│   ├── schemas/
+│   │   └── agent.py
+│   │
 │   └── main.py
 │
 ├── tests/
@@ -272,16 +233,212 @@ sentinel/
 └── README.md
 ```
 
-*The project structure will evolve as new modules are implemented.*
-
-## 🌱 Project Vision
-
-SENTINEL aims to evolve from a basic infrastructure monitoring backend into an intelligent incident-response platform.
-
-The focus is not just on detecting infrastructure problems, but also on understanding their causes, presenting useful evidence, and enabling safe and controlled remediation.
+*The project structure will evolve as new modules and features are implemented.*
 
 ---
 
-**Status:** 🚧 Active Development  
-**Current Phase:** Phase 1 — Backend Core  
-**Built with:** Python · FastAPI · PostgreSQL · SQLAlchemy · Alembic
+# ⚙️ Installation & Setup
+
+## 1️⃣ Clone Repository
+
+```bash
+git clone https://github.com/Harshit-pundir/Sentinel.git
+cd Sentinel
+```
+
+## 2️⃣ Create Virtual Environment
+
+### Windows
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### Linux / macOS
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+## 3️⃣ Install Dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## 4️⃣ Configure Environment Variables
+
+Create a `.env` file in the project root.
+
+```env
+APP_NAME=Sentinel
+DATABASE_URL=postgresql+pg8000://USER:PASSWORD@HOST:5432/DATABASE
+DEBUG=True
+```
+
+Replace the database placeholders with your PostgreSQL or Supabase connection details.
+
+**Important:**
+
+- Never commit your `.env` file.
+- Never expose database credentials publicly.
+- Keep `.env` in `.gitignore`.
+- Use the appropriate database connection details for your environment.
+
+## 5️⃣ Apply Database Migrations
+
+Apply all pending migrations:
+
+```bash
+python -m alembic upgrade head
+```
+
+Check the current migration:
+
+```bash
+python -m alembic current
+```
+
+Generate a migration after modifying SQLAlchemy models:
+
+```bash
+python -m alembic revision --autogenerate -m "Describe your changes"
+```
+
+Always review generated migration files before applying them.
+
+## 6️⃣ Run the Application
+
+Start the FastAPI server:
+
+```bash
+python -m uvicorn app.main:app --reload
+```
+
+If your Windows environment has trouble loading the optional `httptools` extension, use:
+
+```bash
+python -m uvicorn app.main:app --reload --http h11
+```
+
+## 7️⃣ Verify the Application
+
+Once the server is running:
+
+| Endpoint | Purpose |
+|---|---|
+| `http://127.0.0.1:8000/health/live` | Application health |
+| `http://127.0.0.1:8000/health/ready` | Database connectivity |
+| `http://127.0.0.1:8000/docs` | Interactive API documentation |
+
+---
+
+# 📌 Current Development Status
+
+**Phase 1 — Backend Core**
+
+SENTINEL is currently under active development. The backend foundation, database integration, migration workflow, and initial Agent APIs have been implemented.
+
+## ✅ Completed
+
+- [x] Initial FastAPI application setup
+- [x] Application liveness endpoint
+- [x] Database readiness endpoint
+- [x] PostgreSQL connection configuration
+- [x] Supabase PostgreSQL integration
+- [x] SQLAlchemy 2.x declarative base
+- [x] Initial Agent model
+- [x] Initial Metric model
+- [x] Alembic initialization and configuration
+- [x] Initial database migration generated
+- [x] Agent and Metric tables created
+- [x] Migration successfully applied to Supabase
+- [x] Alembic migration version tracking
+- [x] Pydantic Agent schemas
+- [x] FastAPI dependency injection for database sessions
+- [x] Agent creation API
+- [x] Retrieve all Agents API
+- [x] Retrieve Agent by ID API
+
+## 🚧 In Progress / Upcoming
+
+- [ ] Agent update and delete APIs
+- [ ] Service registry and Service model
+- [ ] Authentication and authorization
+- [ ] Agent metric ingestion API
+- [ ] Database integration tests
+- [ ] Monitoring agent implementation
+- [ ] Alert rules and incident management
+
+### Database Tables
+
+| Table | Purpose |
+|---|---|
+| `agents` | Stores monitoring agent information |
+| `metrics` | Stores CPU, memory, and disk usage metrics |
+| `alembic_version` | Tracks applied database migrations |
+
+---
+
+# 🗺️ Development Roadmap
+
+| Phase | Focus | Status |
+|---|---|---|
+| Phase 1 | Backend Core, Database, APIs, Authentication | 🚧 In Progress |
+| Phase 2 | Redis and Background Jobs | ⏳ Planned |
+| Phase 3 | Monitoring Agent and Real-time Metrics | ⏳ Planned |
+| Phase 4 | Docker and Containerization | ⏳ Planned |
+| Phase 5 | CI/CD with GitHub Actions | ⏳ Planned |
+| Phase 6 | AWS Deployment | ⏳ Planned |
+| Phase 7 | AI-powered Insights and Safe Self-Healing | ⏳ Planned |
+
+---
+
+# 🔐 Security Principles
+
+SENTINEL aims to follow security-first engineering principles:
+
+- Secure agent authentication.
+- Least-privilege access.
+- Evidence-based incident analysis.
+- Allowlisted remediation actions.
+- Human approval for sensitive operations.
+- Audit logging for important actions.
+
+AI-generated recommendations will not be allowed to execute arbitrary system commands.
+
+---
+
+# 🌱 Project Vision
+
+SENTINEL aims to evolve from a basic infrastructure monitoring backend into an intelligent incident-response platform.
+
+The goal is not just to detect infrastructure problems, but also to understand their causes, provide useful evidence, and enable safe and controlled remediation.
+
+The project is being developed incrementally, with a strong focus on understanding backend fundamentals, reliable database design, and practical software engineering.
+
+---
+
+# 🤝 Contributing
+
+Contributions and suggestions are welcome!
+
+1. Fork the repository.
+2. Create a new branch.
+3. Make your changes.
+4. Commit your changes.
+5. Open a Pull Request.
+
+---
+
+<div align="center">
+
+## ⭐ Support the Project
+
+If you find SENTINEL interesting, consider giving the repository a **Star ⭐** on GitHub.
+
+**Made with ❤️ by Harshit Pundir**
+
+</div>
