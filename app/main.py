@@ -4,7 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import settings
 from app.database.connection import engine , get_db
 from app.models.agent import Agent
-from app.schemas.agent import AgentCreate
+from app.schemas.agent import AgentCreate , AgentResponse
 from sqlalchemy.orm import Session
 
 app = FastAPI(title=settings.APP_NAME)
@@ -38,3 +38,12 @@ def create_agent(agent_data : AgentCreate , db : Session = Depends(get_db)):
     db.refresh(new_agent)
 
     return new_agent
+
+@app.get("/agents/{agent_id}", response_model=AgentResponse)
+def get_agent(agent_id: int, db: Session = Depends(get_db)):
+
+    agent = db.query(Agent).filter(Agent.id == agent_id).first()
+    if agent is None:
+        raise HTTPException(status_code=404, detail="Agent not found")
+
+    return agent
