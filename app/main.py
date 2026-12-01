@@ -1,8 +1,11 @@
-from fastapi import FastAPI , HTTPException
+from fastapi import FastAPI , HTTPException , Depends
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import settings
-from app.database.connection import engine
+from app.database.connection import engine , get_db
+from app.models.agent import Agent
+from app.schemas.agent import AgentCreate
+from sqlalchemy.orm import Session
 
 app = FastAPI(title=settings.APP_NAME)
 
@@ -26,3 +29,12 @@ def ready():
         }
     except SQLAlchemyError:
         raise HTTPException(status_code=503,detail="Database Unavailable")    
+
+@app.post("/agents" , status_code=201)
+def create_agent(agent_data : AgentCreate , db : Session = Depends(get_db)):
+    new_agent = Agent(hostname = agent_data.hostname , status = agent_data.status)
+    db.add(new_agent)
+    db.commit()
+    db.refresh(new_agent)
+
+    return new_agent
