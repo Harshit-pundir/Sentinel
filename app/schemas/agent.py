@@ -10,3 +10,7 @@ class AgentResponse(BaseModel):
     status : str
 
     model_config = ConfigDict(from_attributes=True)    
+
+class AgentUpdate(BaseModel):
+    hostname : str | None = None
+    status : str  | None = None  

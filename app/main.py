@@ -1,10 +1,10 @@
-from fastapi import FastAPI , HTTPException , Depends
+from fastapi import FastAPI , HTTPException , Depends , Response
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import settings
 from app.database.connection import engine , get_db
 from app.models.agent import Agent
-from app.schemas.agent import AgentCreate , AgentResponse
+from app.schemas.agent import AgentCreate , AgentResponse ,AgentUpdate
 from sqlalchemy.orm import Session
 
 app = FastAPI(title=settings.APP_NAME)
@@ -47,3 +47,34 @@ def get_agent(agent_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Agent not found")
 
     return agent
+
+@app.patch("/agents/{agent_id}" , response_model = AgentResponse)
+def update_agent(agent_id : int , agent_data : AgentUpdate , db : Session = Depends(get_db)):
+
+    agent = db.query(Agent).filter(Agent.id == agent_id).first()    
+    if agent is None:
+        raise HTTPException(status_code=404, detail="Agent not found")
+
+    if agent_data.hostname is not None:
+        agent.hostname = agent_data.hostname
+
+    if agent_data.status is not None:
+        agent.status = agent_data.status
+
+    db.commit()
+    db.refresh(agent)
+
+    return agent   
+
+
+@app.delete("/agents/{agent_id}")
+def delete_agent(agent_id : int , db : Session = Depends(get_db)):
+    agent = db.query(Agent).filter(Agent.id == agent_id).first() 
+    if agent is None :
+        raise HTTPException(status_code = 404 , detail = "Agent not found")
+
+    db.delete(agent)
+    db.commit()   
+
+    return Response(status_code = 202)
+   
