@@ -3,7 +3,13 @@ from app.main import app
 
 client = TestClient(app)
 
+
 def test_live():
-    r = client.get("/health/live")
-    assert r.status_code == 200
-    assert r.json() == {"status": "ok"}
+    response = client.get("/health/live")
+
+    assert response.status_code == 200
+
+    assert response.json() == {
+        "status": "ok",
+        "message": "Sentinel is running"
+    }
