@@ -6,9 +6,7 @@
 
 A **Python-powered infrastructure monitoring platform** that collects system metrics, monitors application hosts, detects unhealthy behaviour, and supports structured incident response.
 
-<p align="center">
-  <strong>Monitor. Detect. Investigate. Respond.</strong>
-</p>
+**Monitor. Detect. Investigate. Respond.**
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi)
@@ -16,12 +14,10 @@ A **Python-powered infrastructure monitoring platform** that collects system met
 ![Supabase](https://img.shields.io/badge/Database-Supabase-3ECF8E?logo=supabase)
 ![SQLAlchemy](https://img.shields.io/badge/ORM-SQLAlchemy-D71F00)
 ![Alembic](https://img.shields.io/badge/Migrations-Alembic-6BA81E)
+![Pytest](https://img.shields.io/badge/Testing-Pytest-0A9EDC?logo=pytest)
 ![Status](https://img.shields.io/badge/Status-In_Development-orange)
 
-<p align="center">
-  <strong>Infrastructure problems should be detected before they become major incidents.</strong><br>
-  SENTINEL aims to make infrastructure monitoring and incident response more reliable, structured, and intelligent.
-</p>
+**Infrastructure problems should be detected before they become major incidents.**
 
 </div>
 
@@ -46,7 +42,8 @@ The long-term vision is to evolve SENTINEL into an intelligent incident-response
 - ⚡ FastAPI-powered backend
 - 🗄️ PostgreSQL database with Supabase
 - 🔄 SQLAlchemy ORM and Alembic migrations
-- 🔍 Agent registration and retrieval APIs
+- 🔍 Complete Agent CRUD APIs
+- 🧪 Automated testing using Pytest
 - 🚨 Planned rule-based incident detection
 - 🤖 Future AI-powered infrastructure insights
 - 🛡️ Safe and controlled self-healing vision
@@ -62,8 +59,9 @@ SENTINEL maintains a registry of monitoring agents.
 - Register new monitoring agents.
 - Retrieve all registered agents.
 - Retrieve a specific agent using its ID.
+- Update agent hostname and status.
+- Delete registered agents.
 - Track agent hostname and status.
-- Extend agent management with update and delete operations.
 
 ## 🗄️ Database Management
 
@@ -72,12 +70,21 @@ SENTINEL maintains a registry of monitoring agents.
 - Alembic for database schema migrations.
 - Structured Agent and Metric database models.
 - Database readiness monitoring.
+- Database sessions managed through FastAPI dependencies.
 
 ## ❤️ Health Monitoring
 
 - Application liveness endpoint.
 - Database readiness endpoint.
 - Database connectivity verification.
+
+## 🧪 Automated Testing
+
+- Pytest for automated testing.
+- FastAPI TestClient for API testing.
+- Assertions for validating HTTP status codes and response data.
+- Basic Python unit tests.
+- Health endpoint testing.
 
 ## 🚨 Incident Management — Planned
 
@@ -98,7 +105,7 @@ The planned SENTINEL architecture:
                        ▼
                 Monitoring Agent
                        |
-             CPU / Memory / Disk
+              CPU / Memory / Disk
                        |
                        ▼
                  FastAPI Backend
@@ -140,8 +147,9 @@ The planned SENTINEL architecture:
 | Configuration | Pydantic Settings |
 | Monitoring Agent | Python, psutil (planned) |
 | HTTP Communication | HTTPX |
+| Automated Testing | Pytest |
+| API Testing | FastAPI TestClient |
 | Background Jobs | Redis, Celery/RQ (planned) |
-| Testing | pytest, HTTPX |
 | Containerization | Docker (planned) |
 | Cloud Deployment | AWS (planned) |
 | AI Integration | Groq (planned) |
@@ -150,7 +158,7 @@ The planned SENTINEL architecture:
 
 # 🔌 API Endpoints
 
-The initial Agent Management APIs are implemented.
+The initial Agent Management CRUD APIs have been implemented.
 
 | Method | Endpoint | Description | Status |
 |---|---|---|---|
@@ -159,8 +167,8 @@ The initial Agent Management APIs are implemented.
 | POST | `/agents` | Register a new agent | ✅ |
 | GET | `/agents` | Retrieve all agents | ✅ |
 | GET | `/agents/{agent_id}` | Retrieve an agent by ID | ✅ |
-| PATCH | `/agents/{agent_id}` | Update agent details | ⏳ |
-| DELETE | `/agents/{agent_id}` | Delete an agent | ⏳ |
+| PATCH | `/agents/{agent_id}` | Update agent details | ✅ |
+| DELETE | `/agents/{agent_id}` | Delete an agent | ✅ |
 
 ### Example: Register an Agent
 
@@ -196,6 +204,29 @@ FastAPI automatically generates interactive API documentation.
 
 ---
 
+# 🧪 Testing
+
+SENTINEL uses Pytest for automated testing and FastAPI TestClient for testing API endpoints.
+
+### Run Tests
+
+From the project root:
+
+```bash
+python -m pytest
+```
+
+### Current Test Coverage
+
+- Basic Python function tests.
+- Application liveness endpoint test.
+
+The initial test suite currently contains **3 passing tests**.
+
+More API tests, including Agent CRUD tests and database integration tests, will be added as development progresses.
+
+---
+
 # 📂 Project Structure
 
 ```text
@@ -226,9 +257,13 @@ Sentinel/
 │   └── main.py
 │
 ├── tests/
+│   ├── test_basic.py
+│   └── test_health.py
+│
 ├── .env.example
 ├── .gitignore
 ├── alembic.ini
+├── pytest.ini
 ├── requirements.txt
 └── README.md
 ```
@@ -323,7 +358,15 @@ If your Windows environment has trouble loading the optional `httptools` extensi
 python -m uvicorn app.main:app --reload --http h11
 ```
 
-## 7️⃣ Verify the Application
+## 7️⃣ Run Automated Tests
+
+Execute the test suite:
+
+```bash
+python -m pytest
+```
+
+## 8️⃣ Verify the Application
 
 Once the server is running:
 
@@ -339,7 +382,7 @@ Once the server is running:
 
 **Phase 1 — Backend Core**
 
-SENTINEL is currently under active development. The backend foundation, database integration, migration workflow, and initial Agent APIs have been implemented.
+SENTINEL is currently under active development. The backend foundation, database integration, migration workflow, initial Agent APIs, and initial automated tests have been implemented.
 
 ## ✅ Completed
 
@@ -361,14 +404,21 @@ SENTINEL is currently under active development. The backend foundation, database
 - [x] Agent creation API
 - [x] Retrieve all Agents API
 - [x] Retrieve Agent by ID API
+- [x] Update Agent API
+- [x] Delete Agent API
+- [x] Initial Pytest setup
+- [x] FastAPI TestClient setup
+- [x] Basic Python tests
+- [x] Application health endpoint test
 
 ## 🚧 In Progress / Upcoming
 
-- [ ] Agent update and delete APIs
+- [ ] Organize and expand API test coverage
+- [ ] Separate test database configuration
+- [ ] Agent CRUD automated tests
 - [ ] Service registry and Service model
 - [ ] Authentication and authorization
 - [ ] Agent metric ingestion API
-- [ ] Database integration tests
 - [ ] Monitoring agent implementation
 - [ ] Alert rules and incident management
 
@@ -386,7 +436,7 @@ SENTINEL is currently under active development. The backend foundation, database
 
 | Phase | Focus | Status |
 |---|---|---|
-| Phase 1 | Backend Core, Database, APIs, Authentication | 🚧 In Progress |
+| Phase 1 | Backend Core, Database, APIs, Authentication, Testing | 🚧 In Progress |
 | Phase 2 | Redis and Background Jobs | ⏳ Planned |
 | Phase 3 | Monitoring Agent and Real-time Metrics | ⏳ Planned |
 | Phase 4 | Docker and Containerization | ⏳ Planned |
