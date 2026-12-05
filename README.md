@@ -1,5 +1,3 @@
- <div align="center">
-
 # 🛡️ SENTINEL
 
 ### *Autonomous Infrastructure Monitoring & Incident Response Platform*
@@ -18,8 +16,6 @@ A **Python-powered infrastructure monitoring platform** designed to collect syst
 ![Status](https://img.shields.io/badge/Status-In_Development-orange)
 
 **Infrastructure problems should be detected before they become major incidents.**
-
-</div>
 
 ---
 
@@ -50,7 +46,7 @@ The long-term vision is to evolve SENTINEL into an intelligent incident-response
 - 🔄 SQLAlchemy ORM and Alembic migrations
 - 🔍 Complete Agent CRUD APIs
 - ❤️ Application and database health checks
-- 🧪 Automated testing using Pytest
+- 🧪 Automated Agent CRUD tests using Pytest
 - 🗃️ SQLite in-memory test database setup
 - 🚨 Rule-based incident detection (planned)
 - 🤖 Future AI-powered infrastructure insights
@@ -71,6 +67,7 @@ Implemented capabilities:
 - Retrieve a specific agent using its ID.
 - Update agent hostname and status.
 - Delete registered agents.
+- Handle requests for nonexistent agents with appropriate 404 responses.
 - Track agent hostname and status.
 
 ## 🗄️ Database Management
@@ -94,10 +91,11 @@ Implemented capabilities:
 - FastAPI TestClient for API testing.
 - Basic Python unit tests.
 - Application liveness endpoint test.
+- Agent CRUD API tests.
+- Success and failure scenario testing.
 - SQLite in-memory database configuration for test isolation.
 - Database setup and cleanup fixture.
-
-Agent CRUD automated tests and broader database integration tests are upcoming.
+- FastAPI dependency overrides for isolated database testing.
 
 ## 🚨 Incident Management — Planned
 
@@ -172,7 +170,7 @@ The planned SENTINEL architecture:
 
 # 🔌 API Endpoints
 
-The initial Agent Management CRUD APIs have been implemented and manually tested.
+The initial Agent Management CRUD APIs have been implemented and tested.
 
 | Method | Endpoint | Description | Status |
 |---|---|---|---|
@@ -227,19 +225,29 @@ SENTINEL uses Pytest for automated testing and FastAPI TestClient for testing AP
 From the project root:
 
 ```bash
-python -m pytest
+python -m pytest -v
 ```
 
 ### Current Test Coverage
 
 - Basic Python function tests.
 - Application liveness endpoint test.
+- Agent creation.
+- Retrieving all agents.
+- Retrieving an agent by ID.
+- Handling nonexistent agents.
+- Updating an agent.
+- Handling updates for nonexistent agents.
+- Deleting an agent.
+- Handling deletion of nonexistent agents.
 
-**Current result: 3 tests passing.**
+**Agent CRUD test suite: 8 tests passing.**
+
+The complete project test suite should be run to verify the overall test count.
 
 ### Test Database Setup
 
-SENTINEL includes an initial SQLite in-memory test database configuration.
+SENTINEL includes an SQLite in-memory test database configuration.
 
 The test setup uses:
 
@@ -247,10 +255,9 @@ The test setup uses:
 - SQLAlchemy session factory for test database sessions.
 - FastAPI dependency overrides.
 - A Pytest fixture to create and clean up test tables.
+- Database isolation between individual tests.
 
-This setup is intended to keep automated database tests separate from the development PostgreSQL database.
-
-Agent CRUD automated tests and expanded database test coverage are still in progress.
+This keeps automated database tests separate from the development PostgreSQL database.
 
 ---
 
@@ -286,7 +293,8 @@ Sentinel/
 ├── tests/
 │   ├── conftest.py
 │   ├── test_basic.py
-│   └── test_health.py
+│   ├── test_health.py
+│   └── test_agents.py
 │
 ├── .env.example
 ├── .gitignore
@@ -385,7 +393,7 @@ python -m uvicorn app.main:app --reload --http h11
 Execute the test suite:
 
 ```bash
-python -m pytest
+python -m pytest -v
 ```
 
 ## 8. Verify the Application
@@ -404,7 +412,7 @@ Once the server is running:
 
 **Phase 1 — Backend Core**
 
-SENTINEL is currently under active development. The backend foundation, database integration, migration workflow, Agent CRUD APIs, and initial automated testing setup have been implemented.
+SENTINEL is currently under active development. The backend foundation, database integration, migration workflow, Agent CRUD APIs, and initial automated testing suite have been implemented.
 
 ## ✅ Completed
 
@@ -432,14 +440,15 @@ SENTINEL is currently under active development. The backend foundation, database
 - [x] FastAPI TestClient setup
 - [x] Basic Python tests
 - [x] Application liveness endpoint test
-- [x] Initial SQLite in-memory test database configuration
+- [x] SQLite in-memory test database configuration
 - [x] Test database setup and cleanup fixture
+- [x] Agent CRUD automated tests
+- [x] Agent CRUD success and failure scenario testing
 
 ## 🚧 In Progress / Upcoming
 
-- [ ] Agent CRUD automated tests
+- [ ] Verify complete project test suite
 - [ ] Expand API test coverage
-- [ ] Complete test database integration
 - [ ] Service registry and Service model
 - [ ] Authentication and authorization
 - [ ] Agent metric ingestion API
