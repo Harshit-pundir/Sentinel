@@ -39,6 +39,11 @@ def create_agent(agent_data : AgentCreate , db : Session = Depends(get_db)):
 
     return new_agent
 
+@app.get("/agents", response_model=list[AgentResponse])
+def get_agents(db: Session = Depends(get_db)):
+    agents = db.query(Agent).all()
+    return agents
+
 @app.get("/agents/{agent_id}", response_model=AgentResponse)
 def get_agent(agent_id: int, db: Session = Depends(get_db)):
 
