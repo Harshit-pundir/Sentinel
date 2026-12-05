@@ -1,4 +1,3 @@
-
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -28,5 +27,8 @@ app.dependency_overrides[get_db] = override_get_db
 @pytest.fixture
 def setup_database():
     Base.metadata.create_all(bind=test_engine)
+    with test_engine.connect() as connection:
+        result = connection.exec_driver_sql( "PRAGMA table_info(agents)")
+        print(result.fetchall())
     yield
     Base.metadata.drop_all(bind=test_engine)
