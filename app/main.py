@@ -93,3 +93,13 @@ def create_metric(metric_data : MetricCreate , db : Session = Depends(get_db)):
     db.refresh(new_metric)
 
     return new_metric
+
+@app.get("/metrics" , response_model= list[MetricResponse])
+def get_metric(db : Session = Depends(get_db)):
+    metrics = db.query(Metric).all()
+    return metrics
+
+@app.get("/agents/{agent_id}/metrics", response_model=list[MetricResponse])
+def get_agent_metric(agent_id: int, db: Session = Depends(get_db)):
+    response = db.query(Metric).filter(Metric.agent_id == agent_id).all()
+    return response
