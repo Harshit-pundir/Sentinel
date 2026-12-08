@@ -6,6 +6,8 @@ from app.database.connection import engine , get_db
 from app.models.agent import Agent
 from app.schemas.agent import AgentCreate , AgentResponse ,AgentUpdate
 from sqlalchemy.orm import Session
+from app.schemas.metric import MetricCreate, MetricResponse
+from app.models.metric import Metric
 
 app = FastAPI(title=settings.APP_NAME)
 
@@ -83,3 +85,11 @@ def delete_agent(agent_id : int , db : Session = Depends(get_db)):
 
     return Response(status_code = 202)
    
+@app.post("/metrics" , status_code=201 , response_model= MetricResponse)
+def create_metric(metric_data : MetricCreate , db : Session = Depends(get_db)):
+    new_metric = Metric(agent_id = metric_data.agent_id ,cpu_usage =  metric_data.cpu_usage , memory_usage = metric_data.memory_usage , disk_usage = metric_data.disk_usage)
+    db.add(new_metric)
+    db.commit()
+    db.refresh(new_metric)
+
+    return new_metric
