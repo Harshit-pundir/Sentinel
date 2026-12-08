@@ -40,13 +40,14 @@ The long-term vision is to evolve SENTINEL into an intelligent incident-response
 # 🌟 Project Highlights
 
 - 🖥️ Infrastructure and host-level monitoring
-- 📊 CPU, memory, and disk metric collection (planned)
+- 📊 Metric ingestion and retrieval APIs
 - ⚡ FastAPI-powered backend
 - 🗄️ PostgreSQL database hosted on Supabase
 - 🔄 SQLAlchemy ORM and Alembic migrations
 - 🔍 Complete Agent CRUD APIs
+- 📥 Metric creation and retrieval endpoints
 - ❤️ Application and database health checks
-- 🧪 Automated Agent CRUD tests using Pytest
+- 🧪 Automated API testing using Pytest
 - 🗃️ SQLite in-memory test database setup
 - 🚨 Rule-based incident detection (planned)
 - 🤖 Future AI-powered infrastructure insights
@@ -70,6 +71,20 @@ Implemented capabilities:
 - Handle requests for nonexistent agents with appropriate 404 responses.
 - Track agent hostname and status.
 
+## 📊 Metric Management
+
+SENTINEL provides APIs to store and retrieve infrastructure metrics associated with registered agents.
+
+Implemented capabilities:
+
+- Accept CPU, memory, and disk usage metrics.
+- Associate metrics with agents using foreign key relationships.
+- Validate incoming metric data using Pydantic schemas.
+- Store metric records in PostgreSQL.
+- Retrieve all stored metrics.
+- Retrieve metrics belonging to a specific agent.
+- Serialize SQLAlchemy ORM objects using Pydantic response schemas.
+
 ## 🗄️ Database Management
 
 - PostgreSQL database hosted on Supabase.
@@ -92,6 +107,7 @@ Implemented capabilities:
 - Basic Python unit tests.
 - Application liveness endpoint test.
 - Agent CRUD API tests.
+- Metric creation API test.
 - Success and failure scenario testing.
 - SQLite in-memory database configuration for test isolation.
 - Database setup and cleanup fixture.
@@ -170,7 +186,7 @@ The planned SENTINEL architecture:
 
 # 🔌 API Endpoints
 
-The initial Agent Management CRUD APIs have been implemented and tested.
+SENTINEL currently provides Agent Management CRUD APIs and Metric ingestion/retrieval APIs.
 
 | Method | Endpoint | Description | Status |
 |---|---|---|---|
@@ -181,6 +197,9 @@ The initial Agent Management CRUD APIs have been implemented and tested.
 | GET | `/agents/{agent_id}` | Retrieve an agent by ID | ✅ |
 | PATCH | `/agents/{agent_id}` | Update agent details | ✅ |
 | DELETE | `/agents/{agent_id}` | Delete an agent | ✅ |
+| POST | `/metrics` | Ingest a new metric record | ✅ |
+| GET | `/metrics` | Retrieve all metric records | ✅ |
+| GET | `/agents/{agent_id}/metrics` | Retrieve metrics for a specific agent | ✅ |
 
 ## Example: Register an Agent
 
@@ -207,6 +226,44 @@ POST /agents
 }
 ```
 
+## Example: Ingest Metrics
+
+**Request**
+
+```http
+POST /metrics
+```
+
+```json
+{
+  "agent_id": 1,
+  "cpu_usage": 45.5,
+  "memory_usage": 72.3,
+  "disk_usage": 60.0
+}
+```
+
+**Example Response**
+
+```json
+{
+  "id": 1,
+  "agent_id": 1,
+  "cpu_usage": 45.5,
+  "memory_usage": 72.3,
+  "disk_usage": 60.0,
+  "recorded_at": "2026-12-08T00:46:58.820871Z"
+}
+```
+
+## Example: Retrieve Agent Metrics
+
+```http
+GET /agents/1/metrics
+```
+
+Returns metric records associated with the specified agent.
+
 ## API Documentation
 
 FastAPI automatically generates interactive API documentation.
@@ -230,8 +287,8 @@ python -m pytest -v
 
 ### Current Test Coverage
 
-- Basic Python function tests.
-- Application liveness endpoint test.
+**Agent APIs:**
+
 - Agent creation.
 - Retrieving all agents.
 - Retrieving an agent by ID.
@@ -241,9 +298,20 @@ python -m pytest -v
 - Deleting an agent.
 - Handling deletion of nonexistent agents.
 
-**Agent CRUD test suite: 8 tests passing.**
+**Metric APIs:**
 
-The complete project test suite should be run to verify the overall test count.
+- Metric creation.
+- Validating the returned metric data.
+
+**Other tests:**
+
+- Basic Python function tests.
+- Application liveness endpoint test.
+
+**Confirmed results:**
+
+- Agent CRUD test suite: 8 tests passing.
+- Metric creation test: 1 test passing.
 
 ### Test Database Setup
 
@@ -286,7 +354,8 @@ Sentinel/
 │   │   └── metric.py
 │   │
 │   ├── schemas/
-│   │   └── agent.py
+│   │   ├── agent.py
+│   │   └── metric.py
 │   │
 │   └── main.py
 │
@@ -294,7 +363,8 @@ Sentinel/
 │   ├── conftest.py
 │   ├── test_basic.py
 │   ├── test_health.py
-│   └── test_agents.py
+│   ├── test_agents.py
+│   └── test_metrics.py
 │
 ├── .env.example
 ├── .gitignore
@@ -412,7 +482,7 @@ Once the server is running:
 
 **Phase 1 — Backend Core**
 
-SENTINEL is currently under active development. The backend foundation, database integration, migration workflow, Agent CRUD APIs, and initial automated testing suite have been implemented.
+SENTINEL is currently under active development. The backend foundation, database integration, migration workflow, Agent CRUD APIs, Metric APIs, and initial automated testing have been implemented.
 
 ## ✅ Completed
 
@@ -430,12 +500,16 @@ SENTINEL is currently under active development. The backend foundation, database
 - [x] Migration successfully applied to Supabase
 - [x] Alembic migration version tracking
 - [x] Pydantic Agent schemas
+- [x] Pydantic Metric schemas
 - [x] FastAPI dependency injection for database sessions
 - [x] Agent creation API
 - [x] Retrieve all Agents API
 - [x] Retrieve Agent by ID API
 - [x] Update Agent API
 - [x] Delete Agent API
+- [x] Metric ingestion API
+- [x] Retrieve all metrics API
+- [x] Retrieve metrics by Agent ID API
 - [x] Initial Pytest setup
 - [x] FastAPI TestClient setup
 - [x] Basic Python tests
@@ -444,14 +518,14 @@ SENTINEL is currently under active development. The backend foundation, database
 - [x] Test database setup and cleanup fixture
 - [x] Agent CRUD automated tests
 - [x] Agent CRUD success and failure scenario testing
+- [x] Metric creation automated test
 
 ## 🚧 In Progress / Upcoming
 
+- [ ] Expand Metric API test coverage
 - [ ] Verify complete project test suite
-- [ ] Expand API test coverage
 - [ ] Service registry and Service model
 - [ ] Authentication and authorization
-- [ ] Agent metric ingestion API
 - [ ] Monitoring agent implementation
 - [ ] Alert rules and incident management
 
