@@ -46,6 +46,8 @@ The long-term vision is to evolve SENTINEL into an intelligent incident-response
 - 🔄 SQLAlchemy ORM and Alembic migrations
 - 🔍 Complete Agent CRUD APIs
 - 📥 Metric creation and retrieval endpoints
+- 🔐 User model and password hashing foundation
+- 🔑 Argon2id-based password hashing utilities
 - ❤️ Application and database health checks
 - 🧪 Automated API testing using Pytest
 - 🗃️ SQLite in-memory test database setup
@@ -85,12 +87,31 @@ Implemented capabilities:
 - Retrieve metrics belonging to a specific agent.
 - Serialize SQLAlchemy ORM objects using Pydantic response schemas.
 
+## 🔐 Identity and Security Foundation
+
+Implemented groundwork:
+
+- SQLAlchemy User model.
+- Unique email constraint.
+- Secure password storage using password hashes.
+- Argon2id password hashing through `pwdlib`.
+- Password hashing utility.
+- Password verification utility.
+- Users table created through an Alembic migration.
+
+Upcoming capabilities:
+
+- User registration.
+- User login and authentication.
+- Authorization and role-based access control.
+- Protected API endpoints.
+
 ## 🗄️ Database Management
 
 - PostgreSQL database hosted on Supabase.
 - SQLAlchemy 2.x for database interaction.
 - Alembic for database schema migrations.
-- Structured Agent and Metric database models.
+- Agent, Metric, and User database models.
 - Database sessions managed through FastAPI dependencies.
 - Database migration version tracking.
 
@@ -107,7 +128,7 @@ Implemented capabilities:
 - Basic Python unit tests.
 - Application liveness endpoint test.
 - Agent CRUD API tests.
-- Metric creation API test.
+- Metric API tests.
 - Success and failure scenario testing.
 - SQLite in-memory database configuration for test isolation.
 - Database setup and cleanup fixture.
@@ -154,8 +175,8 @@ The planned SENTINEL architecture:
                  Operator Response
                        |
                        ▼
-              Safe Self-Healing
-                 (Future Scope)
+               Safe Self-Healing
+                  (Future Scope)
 ```
 
 ---
@@ -172,6 +193,7 @@ The planned SENTINEL architecture:
 | Database Driver | pg8000 |
 | Data Validation | Pydantic |
 | Configuration | Pydantic Settings |
+| Password Hashing | pwdlib with Argon2id |
 | Testing Database | SQLite (in-memory) |
 | Automated Testing | Pytest |
 | API Testing | FastAPI TestClient |
@@ -200,69 +222,8 @@ SENTINEL currently provides Agent Management CRUD APIs and Metric ingestion/retr
 | POST | `/metrics` | Ingest a new metric record | ✅ |
 | GET | `/metrics` | Retrieve all metric records | ✅ |
 | GET | `/agents/{agent_id}/metrics` | Retrieve metrics for a specific agent | ✅ |
-
-## Example: Register an Agent
-
-**Request**
-
-```http
-POST /agents
-```
-
-```json
-{
-  "hostname": "server-01",
-  "status": "online"
-}
-```
-
-**Example Response**
-
-```json
-{
-  "id": 1,
-  "hostname": "server-01",
-  "status": "online"
-}
-```
-
-## Example: Ingest Metrics
-
-**Request**
-
-```http
-POST /metrics
-```
-
-```json
-{
-  "agent_id": 1,
-  "cpu_usage": 45.5,
-  "memory_usage": 72.3,
-  "disk_usage": 60.0
-}
-```
-
-**Example Response**
-
-```json
-{
-  "id": 1,
-  "agent_id": 1,
-  "cpu_usage": 45.5,
-  "memory_usage": 72.3,
-  "disk_usage": 60.0,
-  "recorded_at": "2026-12-08T00:46:58.820871Z"
-}
-```
-
-## Example: Retrieve Agent Metrics
-
-```http
-GET /agents/1/metrics
-```
-
-Returns metric records associated with the specified agent.
+| POST | `/auth/register` | User registration | ⏳ Planned |
+| POST | `/auth/login` | User login | ⏳ Planned |
 
 ## API Documentation
 
@@ -301,17 +262,18 @@ python -m pytest -v
 **Metric APIs:**
 
 - Metric creation.
-- Validating the returned metric data.
+- Retrieving metric records.
+- Retrieving metrics by agent ID.
+- Validating incoming metric data.
 
 **Other tests:**
 
 - Basic Python function tests.
 - Application liveness endpoint test.
 
-**Confirmed results:**
+**Last confirmed result:**
 
-- Agent CRUD test suite: 8 tests passing.
-- Metric creation test: 1 test passing.
+- Complete test suite: 15 tests passing.
 
 ### Test Database Setup
 
@@ -336,13 +298,15 @@ Sentinel/
 │
 ├── alembic/
 │   ├── versions/
-│   │   └── 6ad6f03df117_create_agents_and_metrics_tables.py
+│   │   ├── 6ad6f03df117_create_agents_and_metrics_tables.py
+│   │   └── 4d07d4689acb_create_users_table.py
 │   ├── env.py
 │   └── script.py.mako
 │
 ├── app/
 │   ├── core/
-│   │   └── config.py
+│   │   ├── config.py
+│   │   └── security.py
 │   │
 │   ├── database/
 │   │   ├── base.py
@@ -351,7 +315,8 @@ Sentinel/
 │   ├── models/
 │   │   ├── __init__.py
 │   │   ├── agent.py
-│   │   └── metric.py
+│   │   ├── metric.py
+│   │   └── user.py
 │   │
 │   ├── schemas/
 │   │   ├── agent.py
@@ -460,8 +425,6 @@ python -m uvicorn app.main:app --reload --http h11
 
 ## 7. Run Automated Tests
 
-Execute the test suite:
-
 ```bash
 python -m pytest -v
 ```
@@ -480,9 +443,9 @@ Once the server is running:
 
 # 📌 Current Development Status
 
-**Phase 1 — Backend Core**
+**Phase 1 — Backend Core and Identity Foundation**
 
-SENTINEL is currently under active development. The backend foundation, database integration, migration workflow, Agent CRUD APIs, Metric APIs, and initial automated testing have been implemented.
+SENTINEL is currently under active development. The backend foundation, database integration, migrations, Agent CRUD APIs, Metric APIs, automated testing, and initial identity/security groundwork have been implemented.
 
 ## ✅ Completed
 
@@ -495,7 +458,6 @@ SENTINEL is currently under active development. The backend foundation, database
 - [x] Initial Agent model
 - [x] Initial Metric model
 - [x] Alembic initialization and configuration
-- [x] Initial database migration generated
 - [x] Agent and Metric tables created
 - [x] Migration successfully applied to Supabase
 - [x] Alembic migration version tracking
@@ -513,19 +475,24 @@ SENTINEL is currently under active development. The backend foundation, database
 - [x] Initial Pytest setup
 - [x] FastAPI TestClient setup
 - [x] Basic Python tests
-- [x] Application liveness endpoint test
 - [x] SQLite in-memory test database configuration
 - [x] Test database setup and cleanup fixture
 - [x] Agent CRUD automated tests
-- [x] Agent CRUD success and failure scenario testing
-- [x] Metric creation automated test
+- [x] Metric API automated tests
+- [x] Password hashing utilities using Argon2id
+- [x] Password verification utility
+- [x] SQLAlchemy User model
+- [x] Unique email constraint
+- [x] Users table migration generated and applied
 
 ## 🚧 In Progress / Upcoming
 
-- [ ] Expand Metric API test coverage
-- [ ] Verify complete project test suite
+- [ ] User registration API
+- [ ] User login and authentication
+- [ ] Authorization and protected endpoints
+- [ ] Expand authentication test coverage
 - [ ] Service registry and Service model
-- [ ] Authentication and authorization
+- [ ] Associate agents with registered services
 - [ ] Monitoring agent implementation
 - [ ] Alert rules and incident management
 
@@ -533,6 +500,7 @@ SENTINEL is currently under active development. The backend foundation, database
 
 | Table | Purpose |
 |---|---|
+| `users` | Stores user account information and password hashes |
 | `agents` | Stores monitoring agent information |
 | `metrics` | Stores CPU, memory, and disk usage metrics |
 | `alembic_version` | Tracks applied database migrations |
@@ -543,12 +511,12 @@ SENTINEL is currently under active development. The backend foundation, database
 
 | Phase | Focus | Status |
 |---|---|---|
-| Phase 1 | Backend Core, Database, APIs, Authentication, Testing | 🚧 In Progress |
-| Phase 2 | Redis and Background Jobs | ⏳ Planned |
+| Phase 1 | Backend Core, Database, Identity, APIs and Testing | 🚧 In Progress |
+| Phase 2 | Service Registry and Agent Integration | ⏳ Planned |
 | Phase 3 | Monitoring Agent and Real-time Metrics | ⏳ Planned |
-| Phase 4 | Docker and Containerization | ⏳ Planned |
-| Phase 5 | CI/CD with GitHub Actions | ⏳ Planned |
-| Phase 6 | AWS Deployment | ⏳ Planned |
+| Phase 4 | Redis and Background Processing | ⏳ Planned |
+| Phase 5 | Alerting and Incident Management | ⏳ Planned |
+| Phase 6 | Docker, CI/CD and AWS Deployment | ⏳ Planned |
 | Phase 7 | AI-powered Insights and Safe Self-Healing | ⏳ Planned |
 
 ---
@@ -557,6 +525,7 @@ SENTINEL is currently under active development. The backend foundation, database
 
 SENTINEL aims to follow security-first engineering principles:
 
+- Secure password storage using dedicated password hashing.
 - Secure agent authentication.
 - Least-privilege access.
 - Evidence-based incident analysis.
@@ -594,7 +563,7 @@ Contributions and suggestions are welcome!
 
 ## ⭐ Support the Project
 
-If you find SENTINEL interesting, consider giving the repository a **Star ⭐** on GitHub.
+If you find SENTINEL interesting, consider giving the repository a **Star ⭐**.
 
 **Made with ❤️ by Harshit Pundir**
 
