@@ -4,7 +4,7 @@ from app.core.config import settings
 from app.database.base import Base
 from app.database.connection import engine
 
-from app.models import Agent , Metric
+from app.models import Agent , Metric , User
 
 from alembic import context
 
