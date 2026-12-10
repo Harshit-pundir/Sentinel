@@ -37,7 +37,7 @@ The long-term vision is to evolve SENTINEL into an intelligent incident-response
 
 ---
 
-# 🌟 Project Highlights
+## 🌟 Project Highlights
 
 - 🖥️ Infrastructure and host-level monitoring
 - 📊 Metric ingestion and retrieval APIs
@@ -46,15 +46,15 @@ The long-term vision is to evolve SENTINEL into an intelligent incident-response
 - 🔄 SQLAlchemy ORM and Alembic migrations
 - 🔍 Complete Agent CRUD APIs
 - 📥 Metric creation and retrieval endpoints
-- 🔐 User model and password hashing foundation
-- 🔑 Argon2id-based password hashing utilities
+- 🔐 User registration API
+- 🔑 Argon2id-based password hashing and verification
+- 📧 Duplicate email detection
 - ❤️ Application and database health checks
 - 🧪 Automated API testing using Pytest
 - 🗃️ SQLite in-memory test database setup
 - 🚨 Rule-based incident detection (planned)
 - 🤖 Future AI-powered infrastructure insights
 - 🛡️ Safe and controlled self-healing vision
-
 ---
 
 # ✨ Features
@@ -89,20 +89,24 @@ Implemented capabilities:
 
 ## 🔐 Identity and Security Foundation
 
-Implemented groundwork:
+Implemented capabilities:
 
 - SQLAlchemy User model.
 - Unique email constraint.
-- Secure password storage using password hashes.
-- Argon2id password hashing through `pwdlib`.
-- Password hashing utility.
-- Password verification utility.
 - Users table created through an Alembic migration.
+- Secure password storage using Argon2id.
+- Password hashing through `pwdlib`.
+- Password verification utility.
+- User registration endpoint (`POST /auth/register`).
+- Duplicate email detection with HTTP 409 Conflict.
+- Pydantic user request and response schemas.
+- Authentication router integration.
+- Password hashes excluded from registration responses.
 
 Upcoming capabilities:
 
-- User registration.
 - User login and authentication.
+- Access token generation and verification.
 - Authorization and role-based access control.
 - Protected API endpoints.
 
@@ -222,7 +226,7 @@ SENTINEL currently provides Agent Management CRUD APIs and Metric ingestion/retr
 | POST | `/metrics` | Ingest a new metric record | ✅ |
 | GET | `/metrics` | Retrieve all metric records | ✅ |
 | GET | `/agents/{agent_id}/metrics` | Retrieve metrics for a specific agent | ✅ |
-| POST | `/auth/register` | User registration | ⏳ Planned |
+| POST | `/auth/register` | Register a new user | ✅ |
 | POST | `/auth/login` | User login | ⏳ Planned |
 
 ## API Documentation
@@ -320,7 +324,12 @@ Sentinel/
 │   │
 │   ├── schemas/
 │   │   ├── agent.py
-│   │   └── metric.py
+│   │   ├── metric.py
+│   │   └── user.py
+│   │
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   └── auth.py
 │   │
 │   └── main.py
 │
@@ -337,6 +346,7 @@ Sentinel/
 ├── pytest.ini
 ├── requirements.txt
 └── README.md
+
 ```
 
 *The project structure will evolve as new modules and features are implemented.*
@@ -484,13 +494,17 @@ SENTINEL is currently under active development. The backend foundation, database
 - [x] SQLAlchemy User model
 - [x] Unique email constraint
 - [x] Users table migration generated and applied
+- [x] User registration request and response schemas
+- [x] Authentication router integration
+- [x] User registration API with duplicate email detection
 
 ## 🚧 In Progress / Upcoming
 
-- [ ] User registration API
+- [ ] Verify successful user registration (201 Created)
 - [ ] User login and authentication
+- [ ] Access token generation and verification
 - [ ] Authorization and protected endpoints
-- [ ] Expand authentication test coverage
+- [ ] Authentication API test coverage
 - [ ] Service registry and Service model
 - [ ] Associate agents with registered services
 - [ ] Monitoring agent implementation
