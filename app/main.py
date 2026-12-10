@@ -1,4 +1,4 @@
-from fastapi import FastAPI , HTTPException , Depends , Response
+from fastapi import FastAPI , HTTPException , Depends , Response , status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import settings
@@ -8,9 +8,10 @@ from app.schemas.agent import AgentCreate , AgentResponse ,AgentUpdate
 from sqlalchemy.orm import Session
 from app.schemas.metric import MetricCreate, MetricResponse
 from app.models.metric import Metric
+from app.routes.auth import router as auth_router
 
 app = FastAPI(title=settings.APP_NAME)
-
+app.include_router(auth_router,prefix="/auth" , tags=["Authentication"])
 
 @app.get("/health/live")
 def live():
@@ -32,7 +33,7 @@ def ready():
     except SQLAlchemyError:
         raise HTTPException(status_code=503,detail="Database Unavailable")    
 
-@app.post("/agents" , status_code=201)
+@app.post("/agents" , status_code=status.HTTP_201_CREATED)
 def create_agent(agent_data : AgentCreate , db : Session = Depends(get_db)):
     new_agent = Agent(hostname = agent_data.hostname , status = agent_data.status)
     db.add(new_agent)
@@ -51,7 +52,7 @@ def get_agent(agent_id: int, db: Session = Depends(get_db)):
 
     agent = db.query(Agent).filter(Agent.id == agent_id).first()
     if agent is None:
-        raise HTTPException(status_code=404, detail="Agent not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent not found")
 
     return agent
 
@@ -60,7 +61,7 @@ def update_agent(agent_id : int , agent_data : AgentUpdate , db : Session = Depe
 
     agent = db.query(Agent).filter(Agent.id == agent_id).first()    
     if agent is None:
-        raise HTTPException(status_code=404, detail="Agent not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent not found")
 
     if agent_data.hostname is not None:
         agent.hostname = agent_data.hostname
@@ -78,14 +79,14 @@ def update_agent(agent_id : int , agent_data : AgentUpdate , db : Session = Depe
 def delete_agent(agent_id : int , db : Session = Depends(get_db)):
     agent = db.query(Agent).filter(Agent.id == agent_id).first() 
     if agent is None :
-        raise HTTPException(status_code = 404 , detail = "Agent not found")
+        raise HTTPException(status_code = status.HTTP_404_NOT_FOUND , detail = "Agent not found")
 
     db.delete(agent)
     db.commit()   
 
-    return Response(status_code = 202)
+    return Response(status_code = status.HTTP_202_ACCEPTED)
    
-@app.post("/metrics" , status_code=201 , response_model= MetricResponse)
+@app.post("/metrics" , status_code=status.HTTP_201_CREATED , response_model= MetricResponse)
 def create_metric(metric_data : MetricCreate , db : Session = Depends(get_db)):
     new_metric = Metric(agent_id = metric_data.agent_id ,cpu_usage =  metric_data.cpu_usage , memory_usage = metric_data.memory_usage , disk_usage = metric_data.disk_usage)
     db.add(new_metric)
