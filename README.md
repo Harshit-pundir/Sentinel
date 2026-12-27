@@ -46,8 +46,10 @@ The long-term vision is to evolve SENTINEL into an intelligent incident-response
 - 🔄 SQLAlchemy ORM and Alembic migrations
 - 🔍 Complete Agent CRUD APIs
 - 📥 Metric creation and retrieval endpoints
-- 🔐 User registration API
+- 🔐 User registration and login APIs
 - 🔑 Argon2id-based password hashing and verification
+- 🎟️ JWT access token generation (PyJWT, HS256)
+- 🔎 JWT decoding and signature/expiry validation utility
 - 📧 Duplicate email detection
 - ❤️ Application and database health checks
 - 🧪 Automated API testing using Pytest
@@ -105,10 +107,9 @@ Implemented capabilities:
 
 Upcoming capabilities:
 
-- User login and authentication.
-- Access token generation and verification.
+- Bearer-token authentication for protected APIs.
+- Current-user dependency and protected API endpoints.
 - Authorization and role-based access control.
-- Protected API endpoints.
 
 ## 🗄️ Database Management
 
@@ -198,6 +199,7 @@ The planned SENTINEL architecture:
 | Data Validation | Pydantic |
 | Configuration | Pydantic Settings |
 | Password Hashing | pwdlib with Argon2id |
+| Token Authentication | PyJWT (HS256) |
 | Testing Database | SQLite (in-memory) |
 | Automated Testing | Pytest |
 | API Testing | FastAPI TestClient |
@@ -227,7 +229,7 @@ SENTINEL currently provides Agent Management CRUD APIs and Metric ingestion/retr
 | GET | `/metrics` | Retrieve all metric records | ✅ |
 | GET | `/agents/{agent_id}/metrics` | Retrieve metrics for a specific agent | ✅ |
 | POST | `/auth/register` | Register a new user | ✅ |
-| POST | `/auth/login` | User login | ⏳ Planned |
+| POST | `/auth/login` | User login and JWT access token issuance | ✅ |
 
 ## API Documentation
 
@@ -392,6 +394,8 @@ Create a `.env` file in the project root.
 APP_NAME=Sentinel
 DATABASE_URL=postgresql+pg8000://USER:PASSWORD@HOST:5432/DATABASE
 DEBUG=True
+SECRET_KEY=your-generated-secret-key
+ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
 
 Replace the database placeholders with your PostgreSQL or Supabase connection details.
@@ -399,6 +403,8 @@ Replace the database placeholders with your PostgreSQL or Supabase connection de
 **Important:**
 
 - Never commit your `.env` file.
+- Generate a strong random `SECRET_KEY` for JWT signing; never publish the real value.
+- Keep `ACCESS_TOKEN_EXPIRE_MINUTES` configured for the desired access-token lifetime.
 - Never expose database credentials publicly.
 - Keep `.env` in `.gitignore`.
 - Use the appropriate database connection details for your environment.
@@ -455,7 +461,7 @@ Once the server is running:
 
 **Phase 1 — Backend Core and Identity Foundation**
 
-SENTINEL is currently under active development. The backend foundation, database integration, migrations, Agent CRUD APIs, Metric APIs, automated testing, and initial identity/security groundwork have been implemented.
+SENTINEL is currently under active development. The backend foundation, database integration, migrations, Agent CRUD APIs, Metric APIs, automated testing, user registration and login, password hashing, and JWT access-token issuance have been implemented. JWT decoding is implemented as a utility; protected endpoints are still upcoming.
 
 ## ✅ Completed
 
@@ -497,14 +503,17 @@ SENTINEL is currently under active development. The backend foundation, database
 - [x] User registration request and response schemas
 - [x] Authentication router integration
 - [x] User registration API with duplicate email detection
+- [x] User login API with password verification
+- [x] JWT access token generation using PyJWT (HS256)
+- [x] Configurable access-token expiry
+- [x] JWT decoding utility with signature and expiry validation
 
 ## 🚧 In Progress / Upcoming
 
-- [ ] Verify successful user registration (201 Created)
-- [ ] User login and authentication
-- [ ] Access token generation and verification
-- [ ] Authorization and protected endpoints
-- [ ] Authentication API test coverage
+- [ ] Add automated tests for registration and login APIs
+- [ ] Integrate JWT verification into a current-user dependency
+- [ ] Protect selected API endpoints with Bearer authentication
+- [ ] Authorization and role-based access control
 - [ ] Service registry and Service model
 - [ ] Associate agents with registered services
 - [ ] Monitoring agent implementation
