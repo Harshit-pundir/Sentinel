@@ -2,8 +2,8 @@ from fastapi import APIRouter , Depends , HTTPException , status
 from sqlalchemy.orm import Session
 from app.database.connection import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate , UserResponse
-from app.core.security import hash_password
+from app.schemas.user import UserCreate , UserResponse ,UserLogin , LoginResponse
+from app.core.security import hash_password , verify_password
 
 router = APIRouter()
 
@@ -19,3 +19,12 @@ def register_user(user_data:UserCreate , db:Session = Depends(get_db)):
     db.refresh(new_user)
 
     return new_user
+
+@router.post("/login" , response_model= LoginResponse , status_code= status.HTTP_200_OK)
+def login_user(user_data : UserLogin , db : Session = Depends(get_db)):
+    existing_user = db.query(User).filter(User.email == user_data.email).first()
+    if not existing_user or not verify_password(user_data.password , existing_user.hashed_password):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED , detail = "Invalid email or password")
+
+    return LoginResponse(message="Login Successful" , user = existing_user)
+
