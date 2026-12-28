@@ -9,9 +9,13 @@ from sqlalchemy.orm import Session
 from app.schemas.metric import MetricCreate, MetricResponse
 from app.models.metric import Metric
 from app.routes.auth import router as auth_router
+from app.routes.agent import router as agent_router
+from app.core.dependencies import get_current_user
+from app.models.user import User
 
 app = FastAPI(title=settings.APP_NAME)
 app.include_router(auth_router,prefix="/auth" , tags=["Authentication"])
+app.include_router(agent_router, prefix="/agents", tags=["Agents"])
 
 @app.get("/health/live")
 def live():
@@ -34,7 +38,7 @@ def ready():
         raise HTTPException(status_code=503,detail="Database Unavailable")    
 
 @app.post("/agents" , status_code=status.HTTP_201_CREATED)
-def create_agent(agent_data : AgentCreate , db : Session = Depends(get_db)):
+def create_agent(agent_data : AgentCreate , current_user: User = Depends(get_current_user)  , db : Session = Depends(get_db)):
     new_agent = Agent(hostname = agent_data.hostname , status = agent_data.status)
     db.add(new_agent)
     db.commit()
@@ -43,12 +47,12 @@ def create_agent(agent_data : AgentCreate , db : Session = Depends(get_db)):
     return new_agent
 
 @app.get("/agents", response_model=list[AgentResponse])
-def get_agents(db: Session = Depends(get_db)):
+def get_agents(current_user : User = Depends(get_current_user) , db: Session = Depends(get_db)):
     agents = db.query(Agent).all()
     return agents
 
 @app.get("/agents/{agent_id}", response_model=AgentResponse)
-def get_agent(agent_id: int, db: Session = Depends(get_db)):
+def get_agent(agent_id: int, current_user: User = Depends(get_current_user) , db: Session = Depends(get_db)):
 
     agent = db.query(Agent).filter(Agent.id == agent_id).first()
     if agent is None:
@@ -57,7 +61,7 @@ def get_agent(agent_id: int, db: Session = Depends(get_db)):
     return agent
 
 @app.patch("/agents/{agent_id}" , response_model = AgentResponse)
-def update_agent(agent_id : int , agent_data : AgentUpdate , db : Session = Depends(get_db)):
+def update_agent(agent_id : int , agent_data : AgentUpdate , current_user: User = Depends(get_current_user) , db : Session = Depends(get_db)):
 
     agent = db.query(Agent).filter(Agent.id == agent_id).first()    
     if agent is None:
@@ -76,7 +80,7 @@ def update_agent(agent_id : int , agent_data : AgentUpdate , db : Session = Depe
 
 
 @app.delete("/agents/{agent_id}")
-def delete_agent(agent_id : int , db : Session = Depends(get_db)):
+def delete_agent(agent_id : int ,current_user: User = Depends(get_current_user) ,  db : Session = Depends(get_db)):
     agent = db.query(Agent).filter(Agent.id == agent_id).first() 
     if agent is None :
         raise HTTPException(status_code = status.HTTP_404_NOT_FOUND , detail = "Agent not found")
@@ -87,7 +91,7 @@ def delete_agent(agent_id : int , db : Session = Depends(get_db)):
     return Response(status_code = status.HTTP_202_ACCEPTED)
    
 @app.post("/metrics" , status_code=status.HTTP_201_CREATED , response_model= MetricResponse)
-def create_metric(metric_data : MetricCreate , db : Session = Depends(get_db)):
+def create_metric(metric_data : MetricCreate ,current_user: User = Depends(get_current_user) ,  db : Session = Depends(get_db)):
     new_metric = Metric(agent_id = metric_data.agent_id ,cpu_usage =  metric_data.cpu_usage , memory_usage = metric_data.memory_usage , disk_usage = metric_data.disk_usage)
     db.add(new_metric)
     db.commit()
@@ -96,11 +100,11 @@ def create_metric(metric_data : MetricCreate , db : Session = Depends(get_db)):
     return new_metric
 
 @app.get("/metrics" , response_model= list[MetricResponse])
-def get_metric(db : Session = Depends(get_db)):
+def get_metric(current_user: User = Depends(get_current_user) , db : Session = Depends(get_db)):
     metrics = db.query(Metric).all()
     return metrics
 
 @app.get("/agents/{agent_id}/metrics", response_model=list[MetricResponse])
-def get_agent_metric(agent_id: int, db: Session = Depends(get_db)):
+def get_agent_metric(agent_id: int, current_user: User = Depends(get_current_user) , db: Session = Depends(get_db)):
     response = db.query(Metric).filter(Metric.agent_id == agent_id).all()
     return response
