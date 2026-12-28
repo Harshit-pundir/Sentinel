@@ -39,7 +39,7 @@ def ready():
 
 @app.post("/agents" , status_code=status.HTTP_201_CREATED)
 def create_agent(agent_data : AgentCreate , current_user: User = Depends(get_current_user)  , db : Session = Depends(get_db)):
-    new_agent = Agent(hostname = agent_data.hostname , status = agent_data.status)
+    new_agent = Agent(hostname = agent_data.hostname , status = agent_data.status , user_id=current_user.id)
     db.add(new_agent)
     db.commit()
     db.refresh(new_agent)
@@ -48,13 +48,13 @@ def create_agent(agent_data : AgentCreate , current_user: User = Depends(get_cur
 
 @app.get("/agents", response_model=list[AgentResponse])
 def get_agents(current_user : User = Depends(get_current_user) , db: Session = Depends(get_db)):
-    agents = db.query(Agent).all()
+    agents = db.query(Agent).filter(Agent.user_id == current_user.id).all()
     return agents
 
 @app.get("/agents/{agent_id}", response_model=AgentResponse)
 def get_agent(agent_id: int, current_user: User = Depends(get_current_user) , db: Session = Depends(get_db)):
 
-    agent = db.query(Agent).filter(Agent.id == agent_id).first()
+    agent = db.query(Agent).filter(Agent.id == agent_id , current_user.id == Agent.user_id).first()
     if agent is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent not found")
 
@@ -63,7 +63,7 @@ def get_agent(agent_id: int, current_user: User = Depends(get_current_user) , db
 @app.patch("/agents/{agent_id}" , response_model = AgentResponse)
 def update_agent(agent_id : int , agent_data : AgentUpdate , current_user: User = Depends(get_current_user) , db : Session = Depends(get_db)):
 
-    agent = db.query(Agent).filter(Agent.id == agent_id).first()    
+    agent = db.query(Agent).filter(Agent.id == agent_id, current_user.id == Agent.user_id).first()    
     if agent is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent not found")
 
@@ -81,7 +81,7 @@ def update_agent(agent_id : int , agent_data : AgentUpdate , current_user: User 
 
 @app.delete("/agents/{agent_id}")
 def delete_agent(agent_id : int ,current_user: User = Depends(get_current_user) ,  db : Session = Depends(get_db)):
-    agent = db.query(Agent).filter(Agent.id == agent_id).first() 
+    agent = db.query(Agent).filter(Agent.id == agent_id , current_user.id == Agent.user_id).first() 
     if agent is None :
         raise HTTPException(status_code = status.HTTP_404_NOT_FOUND , detail = "Agent not found")
 
@@ -92,6 +92,9 @@ def delete_agent(agent_id : int ,current_user: User = Depends(get_current_user) 
    
 @app.post("/metrics" , status_code=status.HTTP_201_CREATED , response_model= MetricResponse)
 def create_metric(metric_data : MetricCreate ,current_user: User = Depends(get_current_user) ,  db : Session = Depends(get_db)):
+    agent = db.query(Agent).filter(Agent.id == metric_data.agent_id, Agent.user_id == current_user.id).first()
+    if agent is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail = "Agent not found")
     new_metric = Metric(agent_id = metric_data.agent_id ,cpu_usage =  metric_data.cpu_usage , memory_usage = metric_data.memory_usage , disk_usage = metric_data.disk_usage)
     db.add(new_metric)
     db.commit()
@@ -101,10 +104,13 @@ def create_metric(metric_data : MetricCreate ,current_user: User = Depends(get_c
 
 @app.get("/metrics" , response_model= list[MetricResponse])
 def get_metric(current_user: User = Depends(get_current_user) , db : Session = Depends(get_db)):
-    metrics = db.query(Metric).all()
+    metrics = db.query(Metric).join(Agent,Metric.agent_id == Agent.id).filter(Agent.user_id == current_user.id).all()
     return metrics
 
 @app.get("/agents/{agent_id}/metrics", response_model=list[MetricResponse])
 def get_agent_metric(agent_id: int, current_user: User = Depends(get_current_user) , db: Session = Depends(get_db)):
+    agent = db.query(Agent).filter(Agent.id == agent_id , Agent.user_id == current_user.id).first()
+    if agent is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="Agent not found")
     response = db.query(Metric).filter(Metric.agent_id == agent_id).all()
     return response
