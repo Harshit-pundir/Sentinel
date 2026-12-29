@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
+from app.core.dependencies import get_current_user
 from app.main import app
+from tests.test_agents import switch_user
 
 client = TestClient(app)
 
@@ -49,3 +51,16 @@ def test_create_metric_invalid_cpu(authenticated_user):
     agent_id = agent_response.json()["id"]
     response = client.post("/metrics", json={"agent_id": agent_id, "cpu_usage": -1, "memory_usage": 80.9, "disk_usage": 90.5})
     assert response.status_code == 422        
+
+def test_metric_ownership(test_user,second_user):
+    switch_user(test_user)
+    response = client.post("/agents" , json = {"hostname" : "server-A" , "status" : "online"})
+    assert response.status_code == 201
+    agent_id = response.json()["id"]
+    response = client.post("/metrics",json={"agent_id": agent_id,"cpu_usage": 45.5,"memory_usage": 60.0,"disk_usage": 70.0})
+    assert response.status_code == 201
+    switch_user(second_user)
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert response.json() == []
+    app.dependency_overrides.pop(get_current_user, None)

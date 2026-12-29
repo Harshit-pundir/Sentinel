@@ -14,7 +14,7 @@ def get_current_user(credentials : HTTPAuthorizationCredentials = Depends(securi
     try:
         payload = decode_access_token(token)
     except jwt.InvalidTokenError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED , detail="Invalid or expired token")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN , detail="Invalid or expired token")
     try:
         user_id = int(payload.get("sub"))
     except (TypeError ,ValueError):
