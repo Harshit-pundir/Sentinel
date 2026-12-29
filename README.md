@@ -39,7 +39,7 @@ The long-term vision is to evolve SENTINEL into an intelligent incident-response
 
 ## 🌟 Project Highlights
 
-- 🖥️ Infrastructure and host-level monitoring
+- 🖥️ Infrastructure and host-level monitoring foundation
 - 📊 Metric ingestion and retrieval APIs
 - ⚡ FastAPI-powered backend
 - 🗄️ PostgreSQL database hosted on Supabase
@@ -47,16 +47,18 @@ The long-term vision is to evolve SENTINEL into an intelligent incident-response
 - 🔍 Complete Agent CRUD APIs
 - 📥 Metric creation and retrieval endpoints
 - 🔐 User registration and login APIs
-- 🔑 Argon2id-based password hashing and verification
-- 🎟️ JWT access token generation (PyJWT, HS256)
-- 🔎 JWT decoding and signature/expiry validation utility
-- 📧 Duplicate email detection
+- 🔑 Argon2id-based password hashing
+- 🎟️ JWT access-token generation and verification
+- 🛡️ Bearer-token authentication for protected APIs
+- 👤 Current-user authentication dependency
+- 🔒 User-based Agent and Metric ownership isolation
 - ❤️ Application and database health checks
 - 🧪 Automated API testing using Pytest
-- 🗃️ SQLite in-memory test database setup
+- 🗃️ SQLite in-memory test database
 - 🚨 Rule-based incident detection (planned)
 - 🤖 Future AI-powered infrastructure insights
 - 🛡️ Safe and controlled self-healing vision
+
 ---
 
 # ✨ Features
@@ -68,12 +70,13 @@ SENTINEL maintains a registry of monitoring agents.
 Implemented capabilities:
 
 - Register new monitoring agents.
-- Retrieve all registered agents.
+- Retrieve all agents belonging to the authenticated user.
 - Retrieve a specific agent using its ID.
 - Update agent hostname and status.
 - Delete registered agents.
-- Handle requests for nonexistent agents with appropriate 404 responses.
-- Track agent hostname and status.
+- Handle nonexistent or unauthorized agents with appropriate 404 responses.
+- Associate agents with their owning users.
+- Prevent users from accessing other users' agents.
 
 ## 📊 Metric Management
 
@@ -85,31 +88,35 @@ Implemented capabilities:
 - Associate metrics with agents using foreign key relationships.
 - Validate incoming metric data using Pydantic schemas.
 - Store metric records in PostgreSQL.
-- Retrieve all stored metrics.
-- Retrieve metrics belonging to a specific agent.
+- Retrieve metrics belonging to the authenticated user.
+- Retrieve metrics for a specific owned agent.
+- Prevent users from submitting metrics for agents they do not own.
 - Serialize SQLAlchemy ORM objects using Pydantic response schemas.
 
-## 🔐 Identity and Security Foundation
+## 🔐 Identity and Security
 
 Implemented capabilities:
 
 - SQLAlchemy User model.
 - Unique email constraint.
-- Users table created through an Alembic migration.
 - Secure password storage using Argon2id.
-- Password hashing through `pwdlib`.
-- Password verification utility.
+- Password hashing and verification through `pwdlib`.
 - User registration endpoint (`POST /auth/register`).
+- User login endpoint (`POST /auth/login`).
 - Duplicate email detection with HTTP 409 Conflict.
-- Pydantic user request and response schemas.
-- Authentication router integration.
-- Password hashes excluded from registration responses.
+- JWT access-token generation using PyJWT and HS256.
+- Configurable access-token expiry.
+- JWT signature and expiry validation.
+- HTTP Bearer authentication using FastAPI's `HTTPBearer`.
+- Current-user retrieval through `get_current_user` dependency.
+- Protected Agent and Metric APIs.
+- User-based resource ownership and access isolation.
 
 Upcoming capabilities:
 
-- Bearer-token authentication for protected APIs.
-- Current-user dependency and protected API endpoints.
-- Authorization and role-based access control.
+- Role-based access control.
+- More comprehensive authentication and authorization tests.
+- Token refresh mechanism.
 
 ## 🗄️ Database Management
 
@@ -117,6 +124,7 @@ Upcoming capabilities:
 - SQLAlchemy 2.x for database interaction.
 - Alembic for database schema migrations.
 - Agent, Metric, and User database models.
+- User ownership relationship for agents.
 - Database sessions managed through FastAPI dependencies.
 - Database migration version tracking.
 
@@ -133,18 +141,13 @@ Upcoming capabilities:
 - Basic Python unit tests.
 - Application liveness endpoint test.
 - Agent CRUD API tests.
+- Agent ownership isolation test.
 - Metric API tests.
 - Success and failure scenario testing.
-- SQLite in-memory database configuration for test isolation.
-- Database setup and cleanup fixture.
+- SQLite in-memory database configuration.
+- Database setup and cleanup fixtures.
 - FastAPI dependency overrides for isolated database testing.
-
-## 🚨 Incident Management — Planned
-
-- Configurable monitoring rules.
-- Abnormal behaviour detection.
-- Incident generation with supporting evidence.
-- Incident acknowledgement and resolution workflows.
+- Separate test database to avoid affecting the development database.
 
 ---
 
@@ -200,6 +203,7 @@ The planned SENTINEL architecture:
 | Configuration | Pydantic Settings |
 | Password Hashing | pwdlib with Argon2id |
 | Token Authentication | PyJWT (HS256) |
+| HTTP Authentication | FastAPI HTTPBearer |
 | Testing Database | SQLite (in-memory) |
 | Automated Testing | Pytest |
 | API Testing | FastAPI TestClient |
@@ -214,22 +218,22 @@ The planned SENTINEL architecture:
 
 # 🔌 API Endpoints
 
-SENTINEL currently provides Agent Management CRUD APIs and Metric ingestion/retrieval APIs.
-
 | Method | Endpoint | Description | Status |
 |---|---|---|---|
 | GET | `/health/live` | Check application health | ✅ |
 | GET | `/health/ready` | Check database connectivity | ✅ |
-| POST | `/agents` | Register a new agent | ✅ |
-| GET | `/agents` | Retrieve all agents | ✅ |
-| GET | `/agents/{agent_id}` | Retrieve an agent by ID | ✅ |
-| PATCH | `/agents/{agent_id}` | Update agent details | ✅ |
-| DELETE | `/agents/{agent_id}` | Delete an agent | ✅ |
-| POST | `/metrics` | Ingest a new metric record | ✅ |
-| GET | `/metrics` | Retrieve all metric records | ✅ |
-| GET | `/agents/{agent_id}/metrics` | Retrieve metrics for a specific agent | ✅ |
+| POST | `/agents` | Register a new agent | 🔐 |
+| GET | `/agents` | Retrieve owned agents | 🔐 |
+| GET | `/agents/{agent_id}` | Retrieve an owned agent | 🔐 |
+| PATCH | `/agents/{agent_id}` | Update an owned agent | 🔐 |
+| DELETE | `/agents/{agent_id}` | Delete an owned agent | 🔐 |
+| POST | `/metrics` | Ingest a metric for an owned agent | 🔐 |
+| GET | `/metrics` | Retrieve owned metric records | 🔐 |
+| GET | `/agents/{agent_id}/metrics` | Retrieve metrics for an owned agent | 🔐 |
 | POST | `/auth/register` | Register a new user | ✅ |
-| POST | `/auth/login` | User login and JWT access token issuance | ✅ |
+| POST | `/auth/login` | Login and issue JWT access token | ✅ |
+
+🔐 Protected endpoints require a valid Bearer access token.
 
 ## API Documentation
 
@@ -242,7 +246,7 @@ FastAPI automatically generates interactive API documentation.
 
 # 🧪 Testing
 
-SENTINEL uses Pytest for automated testing and FastAPI TestClient for testing API endpoints.
+SENTINEL uses Pytest and FastAPI TestClient for automated API testing.
 
 ### Run Tests
 
@@ -264,6 +268,7 @@ python -m pytest -v
 - Handling updates for nonexistent agents.
 - Deleting an agent.
 - Handling deletion of nonexistent agents.
+- Agent ownership isolation between users.
 
 **Metric APIs:**
 
@@ -277,81 +282,26 @@ python -m pytest -v
 - Basic Python function tests.
 - Application liveness endpoint test.
 
-**Last confirmed result:**
+### Last Confirmed Test Result
 
-- Complete test suite: 15 tests passing.
+**16 tests passed, 1 warning.**
+
+The warning is related to the deprecation of the current HTTPX integration with Starlette's TestClient.
 
 ### Test Database Setup
 
-SENTINEL includes an SQLite in-memory test database configuration.
+SENTINEL uses an SQLite in-memory test database.
 
-The test setup uses:
+The test setup includes:
 
 - A separate SQLite test engine.
-- SQLAlchemy session factory for test database sessions.
+- SQLAlchemy session factory.
 - FastAPI dependency overrides.
-- A Pytest fixture to create and clean up test tables.
-- Database isolation between individual tests.
+- Pytest fixtures for creating and cleaning up test tables.
+- Dependency overrides for authenticated test users.
+- Separate test users for ownership testing.
 
 This keeps automated database tests separate from the development PostgreSQL database.
-
----
-
-# 📂 Project Structure
-
-```text
-Sentinel/
-│
-├── alembic/
-│   ├── versions/
-│   │   ├── 6ad6f03df117_create_agents_and_metrics_tables.py
-│   │   └── 4d07d4689acb_create_users_table.py
-│   ├── env.py
-│   └── script.py.mako
-│
-├── app/
-│   ├── core/
-│   │   ├── config.py
-│   │   └── security.py
-│   │
-│   ├── database/
-│   │   ├── base.py
-│   │   └── connection.py
-│   │
-│   ├── models/
-│   │   ├── __init__.py
-│   │   ├── agent.py
-│   │   ├── metric.py
-│   │   └── user.py
-│   │
-│   ├── schemas/
-│   │   ├── agent.py
-│   │   ├── metric.py
-│   │   └── user.py
-│   │
-│   ├── routes/
-│   │   ├── __init__.py
-│   │   └── auth.py
-│   │
-│   └── main.py
-│
-├── tests/
-│   ├── conftest.py
-│   ├── test_basic.py
-│   ├── test_health.py
-│   ├── test_agents.py
-│   └── test_metrics.py
-│
-├── .env.example
-├── .gitignore
-├── alembic.ini
-├── pytest.ini
-├── requirements.txt
-└── README.md
-
-```
-
-*The project structure will evolve as new modules and features are implemented.*
 
 ---
 
@@ -403,15 +353,12 @@ Replace the database placeholders with your PostgreSQL or Supabase connection de
 **Important:**
 
 - Never commit your `.env` file.
-- Generate a strong random `SECRET_KEY` for JWT signing; never publish the real value.
-- Keep `ACCESS_TOKEN_EXPIRE_MINUTES` configured for the desired access-token lifetime.
-- Never expose database credentials publicly.
+- Generate a strong random `SECRET_KEY` for JWT signing.
+- Never publish real database credentials or secret keys.
 - Keep `.env` in `.gitignore`.
-- Use the appropriate database connection details for your environment.
+- Configure the appropriate database connection details for your environment.
 
 ## 5. Apply Database Migrations
-
-Apply all pending migrations:
 
 ```bash
 python -m alembic upgrade head
@@ -433,8 +380,6 @@ Always review generated migration files before applying them.
 
 ## 6. Run the Application
 
-Start the FastAPI server from the project root:
-
 ```bash
 python -m uvicorn app.main:app --reload --http h11
 ```
@@ -447,8 +392,6 @@ python -m pytest -v
 
 ## 8. Verify the Application
 
-Once the server is running:
-
 | Endpoint | Purpose |
 |---|---|
 | `http://127.0.0.1:8000/health/live` | Application health |
@@ -459,9 +402,11 @@ Once the server is running:
 
 # 📌 Current Development Status
 
-**Phase 1 — Backend Core and Identity Foundation**
+**Phase 1 — Backend Core, Authentication and Ownership**
 
-SENTINEL is currently under active development. The backend foundation, database integration, migrations, Agent CRUD APIs, Metric APIs, automated testing, user registration and login, password hashing, and JWT access-token issuance have been implemented. JWT decoding is implemented as a utility; protected endpoints are still upcoming.
+SENTINEL is currently under active development.
+
+The backend foundation, database integration, migrations, Agent CRUD APIs, Metric APIs, user registration and login, password hashing, JWT authentication, protected endpoints, user ownership isolation, and automated testing have been implemented.
 
 ## ✅ Completed
 
@@ -471,15 +416,13 @@ SENTINEL is currently under active development. The backend foundation, database
 - [x] PostgreSQL connection configuration
 - [x] Supabase PostgreSQL integration
 - [x] SQLAlchemy 2.x declarative base
-- [x] Initial Agent model
-- [x] Initial Metric model
+- [x] Agent, Metric and User models
 - [x] Alembic initialization and configuration
-- [x] Agent and Metric tables created
-- [x] Migration successfully applied to Supabase
-- [x] Alembic migration version tracking
+- [x] Database migrations
 - [x] Pydantic Agent schemas
 - [x] Pydantic Metric schemas
-- [x] FastAPI dependency injection for database sessions
+- [x] Pydantic User schemas
+- [x] FastAPI database dependency injection
 - [x] Agent creation API
 - [x] Retrieve all Agents API
 - [x] Retrieve Agent by ID API
@@ -488,35 +431,33 @@ SENTINEL is currently under active development. The backend foundation, database
 - [x] Metric ingestion API
 - [x] Retrieve all metrics API
 - [x] Retrieve metrics by Agent ID API
-- [x] Initial Pytest setup
-- [x] FastAPI TestClient setup
-- [x] Basic Python tests
-- [x] SQLite in-memory test database configuration
-- [x] Test database setup and cleanup fixture
+- [x] SQLite in-memory testing database
+- [x] Test database setup and cleanup fixtures
 - [x] Agent CRUD automated tests
 - [x] Metric API automated tests
-- [x] Password hashing utilities using Argon2id
-- [x] Password verification utility
-- [x] SQLAlchemy User model
-- [x] Unique email constraint
-- [x] Users table migration generated and applied
-- [x] User registration request and response schemas
-- [x] Authentication router integration
-- [x] User registration API with duplicate email detection
-- [x] User login API with password verification
-- [x] JWT access token generation using PyJWT (HS256)
+- [x] User registration API
+- [x] User login API
+- [x] Argon2id password hashing and verification
+- [x] JWT access-token generation using PyJWT
 - [x] Configurable access-token expiry
-- [x] JWT decoding utility with signature and expiry validation
+- [x] JWT decoding with signature and expiry validation
+- [x] HTTP Bearer authentication
+- [x] Current-user dependency
+- [x] Protected Agent and Metric endpoints
+- [x] Agent ownership isolation
+- [x] Metric ownership filtering through associated agents
+- [x] Agent ownership automated test
+- [x] 16 passing automated tests
 
 ## 🚧 In Progress / Upcoming
 
-- [ ] Add automated tests for registration and login APIs
-- [ ] Integrate JWT verification into a current-user dependency
-- [ ] Protect selected API endpoints with Bearer authentication
-- [ ] Authorization and role-based access control
+- [ ] Automated tests for registration and login APIs
+- [ ] Dedicated Metric ownership isolation tests
+- [ ] Role-based access control
 - [ ] Service registry and Service model
 - [ ] Associate agents with registered services
 - [ ] Monitoring agent implementation
+- [ ] Real-time metric collection
 - [ ] Alert rules and incident management
 
 ### Database Tables
@@ -524,7 +465,7 @@ SENTINEL is currently under active development. The backend foundation, database
 | Table | Purpose |
 |---|---|
 | `users` | Stores user account information and password hashes |
-| `agents` | Stores monitoring agent information |
+| `agents` | Stores monitoring agent information and ownership |
 | `metrics` | Stores CPU, memory, and disk usage metrics |
 | `alembic_version` | Tracks applied database migrations |
 
@@ -534,7 +475,7 @@ SENTINEL is currently under active development. The backend foundation, database
 
 | Phase | Focus | Status |
 |---|---|---|
-| Phase 1 | Backend Core, Database, Identity, APIs and Testing | 🚧 In Progress |
+| Phase 1 | Backend Core, Database, Authentication, Ownership and Testing | 🚧 In Progress |
 | Phase 2 | Service Registry and Agent Integration | ⏳ Planned |
 | Phase 3 | Monitoring Agent and Real-time Metrics | ⏳ Planned |
 | Phase 4 | Redis and Background Processing | ⏳ Planned |
@@ -549,7 +490,8 @@ SENTINEL is currently under active development. The backend foundation, database
 SENTINEL aims to follow security-first engineering principles:
 
 - Secure password storage using dedicated password hashing.
-- Secure agent authentication.
+- JWT-based authentication.
+- User-based resource ownership.
 - Least-privilege access.
 - Evidence-based incident analysis.
 - Allowlisted remediation actions.
@@ -562,11 +504,11 @@ AI-generated recommendations will not be allowed to execute arbitrary system com
 
 # 🌱 Project Vision
 
-SENTINEL aims to evolve from a basic infrastructure monitoring backend into an intelligent incident-response platform.
+SENTINEL aims to evolve from a backend monitoring foundation into an intelligent incident-response platform.
 
 The goal is not just to detect infrastructure problems, but also to understand their causes, provide useful evidence, and enable safe and controlled remediation.
 
-The project is being developed incrementally, with a strong focus on understanding backend fundamentals, reliable database design, and practical software engineering.
+The project is being developed incrementally, with a strong focus on understanding backend fundamentals, reliable database design, security, and practical software engineering.
 
 ---
 
