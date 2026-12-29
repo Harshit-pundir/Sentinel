@@ -1,6 +1,9 @@
 from fastapi.testclient import TestClient
 from app.main import app
-
+from app.core.security import create_access_token
+import jwt
+from datetime import datetime, timedelta, timezone
+from app.core.config import settings
 client = TestClient(app=app)
 
 def test_register_user(setup_database):
@@ -61,3 +64,32 @@ def test_invalid_token(setup_database):
 
     assert response.status_code == 403
     assert response.json()["detail"] == "Invalid or expired token"    
+
+def test_token_user_not_found(setup_database):
+    token = create_access_token(9999)
+
+    response = client.get("/agents",headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 401
+    assert response.json()["detail"] == "User not found"     
+
+
+def test_token_missing_sub(setup_database):
+    payload = {"exp" : datetime.now(timezone.utc)+ timedelta(settings.ACCESS_TOKEN_EXPIRE_MINUTES)}
+    token = jwt.encode(payload,settings.SECRET_KEY , algorithm="HS256")
+    response = client.get("/agents", headers = {"Authorization" :f"Bearer {token}"})   
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid token payload" 
+
+def test_toketest_token_invalid_subn_missing_sub(setup_database):
+    payload = {"sub" : "abc" , "exp" : datetime.now(timezone.utc)+ timedelta(settings.ACCESS_TOKEN_EXPIRE_MINUTES)}
+    token = jwt.encode(payload,settings.SECRET_KEY , algorithm="HS256")
+    response = client.get("/agents", headers = {"Authorization" :f"Bearer {token}"})   
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid token payload"     
+
+def test_expired_token(setup_database):
+    payload = {"sub" : "1" , "exp" : datetime.now(timezone.utc)-timedelta(settings.ACCESS_TOKEN_EXPIRE_MINUTES)}
+    token = jwt.encode(payload,settings.SECRET_KEY , algorithm="HS256")
+    response = client.get("/agents", headers = {"Authorization" :f"Bearer {token}"})   
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Invalid or expired token"
