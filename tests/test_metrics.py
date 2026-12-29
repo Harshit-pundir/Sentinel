@@ -3,7 +3,7 @@ from app.main import app
 
 client = TestClient(app)
 
-def test_create_metric(setup_database):
+def test_create_metric(authenticated_user):
     agent_response = client.post("/agents" , json = {"hostname" : "test-server" , "status" : "online"})
     agent_id = agent_response.json()["id"]
     metric_response = client.post("/metrics" , json = {"agent_id" : agent_id , "cpu_usage": 28.5 , "memory_usage":80.9 , "disk_usage" :90.5})
@@ -14,7 +14,7 @@ def test_create_metric(setup_database):
     assert metric_response["memory_usage"] == 80.9
     assert metric_response["disk_usage"] == 90.5
 
-def test_get_metrics(setup_database):
+def test_get_metrics(authenticated_user):
     agent_response = client.post("/agents" , json = {"hostname" : "test-server" , "status" : "online"})
     agent_id = agent_response.json()["id"]
     client.post("/metrics" , json = {"agent_id" : agent_id , "cpu_usage": 28.5 , "memory_usage":80.9 , "disk_usage" :90.5})
@@ -27,7 +27,7 @@ def test_get_metrics(setup_database):
     assert response[1]["agent_id"] == agent_id 
 
 
-def test_get_agent_metrics(setup_database):
+def test_get_agent_metrics(authenticated_user):
     agent_response = client.post("/agents", json={"hostname": "server-A", "status": "online"})
     agent_id = agent_response.json()["id"]
     second_agent_response = client.post("/agents", json={"hostname": "server-B", "status": "online"})
@@ -44,7 +44,7 @@ def test_get_agent_metrics(setup_database):
         assert metric["agent_id"] == agent_id
 
 
-def test_create_metric_invalid_cpu(setup_database):
+def test_create_metric_invalid_cpu(authenticated_user):
     agent_response = client.post("/agents", json={"hostname": "test-server", "status": "online"})
     agent_id = agent_response.json()["id"]
     response = client.post("/metrics", json={"agent_id": agent_id, "cpu_usage": -1, "memory_usage": 80.9, "disk_usage": 90.5})
