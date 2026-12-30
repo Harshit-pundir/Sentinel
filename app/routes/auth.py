@@ -3,7 +3,9 @@ from sqlalchemy.orm import Session
 from app.database.connection import get_db
 from app.models.user import User
 from app.schemas.user import UserCreate , UserResponse ,UserLogin , LoginResponse
-from app.core.security import hash_password , verify_password , create_access_token
+from app.core.security import hash_password , verify_password , create_access_token , create_refresh_token , hash_refresh_token , get_refresh_token_expiry
+
+from app.models.refresh_token import RefreshToken
 
 router = APIRouter()
 
@@ -27,4 +29,14 @@ def login_user(user_data : UserLogin , db : Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED , detail = "Invalid email or password")
     access_token = create_access_token(existing_user.id)
     return LoginResponse(message="Login Successful" ,  access_token=access_token,token_type="bearer",user = existing_user)
+
+def save_refresh_token(user_id : int , db : Session = Depends(get_db)) -> str:
+    raw_token = create_refresh_token()
+    hashed_token = hash_refresh_token(raw_token)
+    refresh_token = RefreshToken(user_id = user_id , token_hash = hashed_token , expires_at = get_refresh_token_expiry())
+    db.add(refresh_token)
+    db.commit()
+    db.refresh(refresh_token)
+    return raw_token
+
 
