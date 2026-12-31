@@ -49,6 +49,8 @@ The long-term vision is to evolve SENTINEL into an intelligent incident-response
 - 🔐 User registration and login APIs
 - 🔑 Argon2id-based password hashing
 - 🎟️ JWT access-token generation and verification
+- 🔄 Refresh-token generation, hashing, validation, and rotation
+- 🚪 Logout API with refresh-token revocation
 - 🛡️ Bearer-token authentication for protected APIs
 - 👤 Current-user authentication dependency
 - 🔒 User-based Agent and Metric ownership isolation
@@ -103,6 +105,10 @@ Implemented capabilities:
 - Password hashing and verification through `pwdlib`.
 - User registration endpoint (`POST /auth/register`).
 - User login endpoint (`POST /auth/login`).
+- Refresh-token endpoint (`POST /auth/refresh`) with token validation and rotation.
+- Logout endpoint (`POST /auth/logout`) with refresh-token revocation.
+- Refresh tokens are hashed before being stored in the database.
+- Invalid, expired, and revoked refresh tokens are rejected.
 - Duplicate email detection with HTTP 409 Conflict.
 - JWT access-token generation using PyJWT and HS256.
 - Configurable access-token expiry.
@@ -115,15 +121,14 @@ Implemented capabilities:
 Upcoming capabilities:
 
 - Role-based access control.
-- More comprehensive authentication and authorization tests.
-- Token refresh mechanism.
+- Additional authorization and edge-case tests.
 
 ## 🗄️ Database Management
 
 - PostgreSQL database hosted on Supabase.
 - SQLAlchemy 2.x for database interaction.
 - Alembic for database schema migrations.
-- Agent, Metric, and User database models.
+- Agent, Metric, User, and RefreshToken database models.
 - User ownership relationship for agents.
 - Database sessions managed through FastAPI dependencies.
 - Database migration version tracking.
@@ -143,6 +148,9 @@ Upcoming capabilities:
 - Agent CRUD API tests.
 - Agent ownership isolation test.
 - Metric API tests.
+- Registration and login API tests.
+- Refresh-token validation, rotation, reuse, and expiry tests.
+- Logout success, invalid-token, and already-revoked-token tests.
 - Success and failure scenario testing.
 - SQLite in-memory database configuration.
 - Database setup and cleanup fixtures.
@@ -231,7 +239,9 @@ The planned SENTINEL architecture:
 | GET | `/metrics` | Retrieve owned metric records | 🔐 |
 | GET | `/agents/{agent_id}/metrics` | Retrieve metrics for an owned agent | 🔐 |
 | POST | `/auth/register` | Register a new user | ✅ |
-| POST | `/auth/login` | Login and issue JWT access token | ✅ |
+| POST | `/auth/login` | Login and issue access and refresh tokens | ✅ |
+| POST | `/auth/refresh` | Validate and rotate refresh token | ✅ |
+| POST | `/auth/logout` | Revoke a refresh token | ✅ |
 
 🔐 Protected endpoints require a valid Bearer access token.
 
@@ -277,16 +287,20 @@ python -m pytest -v
 - Retrieving metrics by agent ID.
 - Validating incoming metric data.
 
+**Authentication tests:**
+
+- User registration and duplicate-email handling.
+- User login and invalid-credential handling.
+- Access-token validation.
+- Refresh-token hashing, rotation, expiry, and reuse rejection.
+- Logout success, invalid-token, and already-revoked-token handling.
+
 **Other tests:**
 
 - Basic Python function tests.
-- Application liveness endpoint test.
+- Application liveness and database readiness tests.
 
-### Last Confirmed Test Result
-
-**16 tests passed, 1 warning.**
-
-The warning is related to the deprecation of the current HTTPX integration with Starlette's TestClient.
+Run `python -m pytest -v` to see the current test count and results. The previously recorded 16-test result is outdated and has been removed.
 
 ### Test Database Setup
 
@@ -406,7 +420,7 @@ python -m pytest -v
 
 SENTINEL is currently under active development.
 
-The backend foundation, database integration, migrations, Agent CRUD APIs, Metric APIs, user registration and login, password hashing, JWT authentication, protected endpoints, user ownership isolation, and automated testing have been implemented.
+The backend foundation, database integration, migrations, Agent CRUD APIs, Metric APIs, user registration and login, password hashing, JWT authentication, protected endpoints, user ownership isolation, refresh-token rotation, logout/revocation, and automated testing have been implemented.
 
 ## ✅ Completed
 
@@ -437,6 +451,12 @@ The backend foundation, database integration, migrations, Agent CRUD APIs, Metri
 - [x] Metric API automated tests
 - [x] User registration API
 - [x] User login API
+- [x] Refresh-token model and database migration
+- [x] Refresh-token hashing and database storage
+- [x] Refresh-token validation and rotation API
+- [x] Expired and revoked refresh-token rejection
+- [x] Logout API with refresh-token revocation
+- [x] Authentication and refresh-token automated tests
 - [x] Argon2id password hashing and verification
 - [x] JWT access-token generation using PyJWT
 - [x] Configurable access-token expiry
@@ -447,11 +467,9 @@ The backend foundation, database integration, migrations, Agent CRUD APIs, Metri
 - [x] Agent ownership isolation
 - [x] Metric ownership filtering through associated agents
 - [x] Agent ownership automated test
-- [x] 16 passing automated tests
 
 ## 🚧 In Progress / Upcoming
 
-- [ ] Automated tests for registration and login APIs
 - [ ] Dedicated Metric ownership isolation tests
 - [ ] Role-based access control
 - [ ] Service registry and Service model
@@ -467,6 +485,7 @@ The backend foundation, database integration, migrations, Agent CRUD APIs, Metri
 | `users` | Stores user account information and password hashes |
 | `agents` | Stores monitoring agent information and ownership |
 | `metrics` | Stores CPU, memory, and disk usage metrics |
+| `refresh_tokens` | Stores hashed refresh tokens, expiry, and revocation details |
 | `alembic_version` | Tracks applied database migrations |
 
 ---
