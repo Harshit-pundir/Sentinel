@@ -4,6 +4,12 @@ from app.core.security import create_access_token
 import jwt
 from datetime import datetime, timedelta, timezone
 from app.core.config import settings
+from app.models.refresh_token import RefreshToken
+from app.core.security import hash_refresh_token
+from conftest import TestingSessionLocal
+from app.schemas.user import RefreshTokenRequest
+
+
 client = TestClient(app=app)
 
 def test_register_user(setup_database):
@@ -36,6 +42,7 @@ def test_login_user(setup_database):
 
     assert data["message"] == "Login Successful"
     assert data["access_token"]
+    assert data["refresh_token"]
     assert data["token_type"] == "bearer"
     assert data["user"]["email"] == user_data["email"]  
 
@@ -80,7 +87,7 @@ def test_token_missing_sub(setup_database):
     assert response.status_code == 401
     assert response.json()["detail"] == "Invalid token payload" 
 
-def test_toketest_token_invalid_subn_missing_sub(setup_database):
+def test_token_invalid_sub(setup_database):
     payload = {"sub" : "abc" , "exp" : datetime.now(timezone.utc)+ timedelta(settings.ACCESS_TOKEN_EXPIRE_MINUTES)}
     token = jwt.encode(payload,settings.SECRET_KEY , algorithm="HS256")
     response = client.get("/agents", headers = {"Authorization" :f"Bearer {token}"})   
@@ -93,3 +100,57 @@ def test_expired_token(setup_database):
     response = client.get("/agents", headers = {"Authorization" :f"Bearer {token}"})   
     assert response.status_code == 403
     assert response.json()["detail"] == "Invalid or expired token"
+
+def test_refresh_token_is_hashed_in_database(setup_database):
+    user_data = {"email": "newuser@sentinel.com","password": "testpassword123"}
+    client.post("/auth/register" , json = user_data)
+    response = client.post("/auth/login" , json = user_data)
+    data = response.json()
+    raw_token = data["refresh_token"]
+    user_id = data["user"]["id"]
+    db = TestingSessionLocal()
+
+    try:
+        saved_token = db.query(RefreshToken).filter(RefreshToken.user_id == user_id).first()
+        assert saved_token is not None
+        assert saved_token.token_hash == hash_refresh_token(raw_token)
+        assert saved_token.token_hash != raw_token
+
+    finally:
+        db.close()    
+
+
+def test_refresh_token_success(setup_database):
+    user_data = {"email": "newuser@sentinel.com","password": "testpassword123"}
+
+    client.post("/auth/register", json=user_data)
+
+    login_response = client.post("/auth/login", json=user_data)
+    old_refresh_token = login_response.json()["refresh_token"]
+
+    response = client.post("/auth/refresh",json={"refresh_token": old_refresh_token})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["access_token"]
+    assert data["refresh_token"]
+    assert data["refresh_token"] != old_refresh_token
+    assert data["token_type"] == "bearer"
+    
+    db = TestingSessionLocal()
+    try:
+        old_saved_token = db.query(RefreshToken).filter(RefreshToken.token_hash == hash_refresh_token(old_refresh_token)).first()
+        assert old_saved_token is not None
+        assert old_saved_token.revoked_at is not None
+
+        new_refresh_token = data["refresh_token"]
+
+        new_saved_token = db.query(RefreshToken).filter(
+            RefreshToken.token_hash == hash_refresh_token(new_refresh_token)
+        ).first()
+
+        assert new_saved_token is not None
+        assert new_saved_token.revoked_at is None
+
+    finally:
+        db.close()           

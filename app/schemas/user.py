@@ -20,5 +20,14 @@ class UserResponse(BaseModel):
 class LoginResponse(BaseModel):
     message : str
     access_token : str
+    refresh_token: str
     token_type : str
     user : UserResponse    
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str    
+
+class RefreshTokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str    
