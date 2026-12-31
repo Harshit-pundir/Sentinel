@@ -39,9 +39,16 @@ def logout_user(refresh_token : RefreshTokenRequest , db : Session = Depends(get
     if saved_token is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Invalid refresh token")
 
+    expires_at = saved_token.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    
+    if expires_at <= datetime.now(timezone.utc):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Refresh token expired")
+    
     if saved_token.revoked_at is not None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Refresh token already revoked")
-
+    
     saved_token.revoked_at = datetime.now(timezone.utc) 
     db.commit()
     return LogoutResponse(message = "Logout successful")
