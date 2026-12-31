@@ -154,3 +154,52 @@ def test_refresh_token_success(setup_database):
 
     finally:
         db.close()           
+
+def test_refresh_token_reuse(setup_database):
+    user_data = {"email": "newuser@sentinel.com","password": "testpassword123"}
+
+    client.post("/auth/register", json=user_data)
+
+    login_response = client.post("/auth/login", json=user_data)
+    old_refresh_token = login_response.json()["refresh_token"]
+
+    first_response = client.post("/auth/refresh",json={"refresh_token": old_refresh_token})
+    assert first_response.status_code == 200
+    second_response = client.post( "/auth/refresh",json={"refresh_token": old_refresh_token})
+    assert second_response.status_code == 401
+    assert second_response.json()["detail"] == "Refresh token revoked"
+
+
+def test_refresh_token_is_expired(setup_database):
+    user_data = {"email": "newuser@sentinel.com","password": "testpassword123"}
+    client.post("/auth/register", json=user_data)
+    login_response = client.post("/auth/login", json=user_data)
+
+    user_id = login_response.json()["user"]["id"]
+    expired_raw_token = "expired-test-token"
+
+    db = TestingSessionLocal()
+
+    try:
+        expired_token = RefreshToken(
+            user_id=user_id,
+            token_hash=hash_refresh_token(expired_raw_token),
+            expires_at=datetime.now(timezone.utc) - timedelta(days=1)
+        )
+
+        db.add(expired_token)
+        db.commit()
+
+        response = client.post("/auth/refresh",json={"refresh_token": expired_raw_token})
+        assert response.status_code == 401
+        assert response.json()["detail"] == "Refresh token expired"
+
+    finally:
+        db.close()
+
+
+def test_refresh_token_invalid(setup_database):
+    response = client.post("/auth/refresh",json={"refresh_token": "invalid-random-token"})
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid refresh token"
