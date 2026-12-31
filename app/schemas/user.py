@@ -24,6 +24,9 @@ class LoginResponse(BaseModel):
     token_type : str
     user : UserResponse    
 
+class LogoutResponse(BaseModel):
+    message : str
+    
 class RefreshTokenRequest(BaseModel):
     refresh_token: str    
 

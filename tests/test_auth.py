@@ -7,7 +7,6 @@ from app.core.config import settings
 from app.models.refresh_token import RefreshToken
 from app.core.security import hash_refresh_token
 from conftest import TestingSessionLocal
-from app.schemas.user import RefreshTokenRequest
 
 
 client = TestClient(app=app)
@@ -203,3 +202,45 @@ def test_refresh_token_invalid(setup_database):
 
     assert response.status_code == 401
     assert response.json()["detail"] == "Invalid refresh token"
+
+def test_logout_success(setup_database):
+    user_data = {"email": "newuser@sentinel.com","password": "testpassword123"}
+    client.post("/auth/register", json=user_data)
+    
+    login_response = client.post("/auth/login" , json=user_data)
+    refresh_token = login_response.json()["refresh_token"]
+    logout_response = client.post("/auth/logout" , json = {"refresh_token" : refresh_token})
+    assert logout_response.status_code == 200
+    assert logout_response.json()["message"] == "Logout successful"
+
+    db = TestingSessionLocal()
+    try:
+        saved_token = db.query(RefreshToken).filter(RefreshToken.token_hash == hash_refresh_token(refresh_token)).first()
+
+        assert saved_token is not None
+        assert saved_token.revoked_at is not None
+    finally:
+        db.close()    
+
+def test_logout_invalid_token(setup_database):
+    response = client.post(
+        "/auth/logout",
+        json={"refresh_token": "invalid-random-token"}
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid refresh token"
+
+def test_logout_already_revoked_token(setup_database):
+    user_data = {"email": "newuser@sentinel.com","password": "testpassword123"}
+    client.post("/auth/register", json=user_data)
+
+    login_response = client.post("/auth/login", json=user_data)
+    refresh_token = login_response.json()["refresh_token"]
+
+    first_response = client.post("/auth/logout",json={"refresh_token": refresh_token})
+    assert first_response.status_code == 200
+    second_response = client.post("/auth/logout",json={"refresh_token": refresh_token})
+
+    assert second_response.status_code == 401
+    assert second_response.json()["detail"] == "Refresh token already revoked"    

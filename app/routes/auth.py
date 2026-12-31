@@ -2,7 +2,7 @@ from fastapi import APIRouter , Depends , HTTPException , status
 from sqlalchemy.orm import Session
 from app.database.connection import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate , UserResponse ,UserLogin , LoginResponse , RefreshTokenRequest , RefreshTokenResponse
+from app.schemas.user import UserCreate , UserResponse ,UserLogin , LoginResponse , RefreshTokenRequest , RefreshTokenResponse , LogoutResponse
 from app.core.security import hash_password , verify_password , create_access_token , create_refresh_token , hash_refresh_token , get_refresh_token_expiry
 from datetime import datetime, timezone 
 from app.models.refresh_token import RefreshToken
@@ -31,6 +31,20 @@ def login_user(user_data : UserLogin , db : Session = Depends(get_db)):
     access_token = create_access_token(existing_user.id)
     refresh_token = save_refresh_token(existing_user.id, db)
     return LoginResponse(message="Login Successful" ,  access_token=access_token,refresh_token=refresh_token, token_type="bearer",user = existing_user)
+
+@router.post("/logout" , response_model= LogoutResponse , status_code= status.HTTP_200_OK)
+def logout_user(refresh_token : RefreshTokenRequest , db : Session = Depends(get_db)):
+    saved_token = db.query(RefreshToken).filter(RefreshToken.token_hash == hash_refresh_token(refresh_token.refresh_token)).first()
+    
+    if saved_token is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Invalid refresh token")
+
+    if saved_token.revoked_at is not None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Refresh token already revoked")
+
+    saved_token.revoked_at = datetime.now(timezone.utc) 
+    db.commit()
+    return LogoutResponse(message = "Logout successful")
 
 def save_refresh_token(user_id : int , db : Session ) -> str:
     raw_token = create_refresh_token()
