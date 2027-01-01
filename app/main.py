@@ -12,6 +12,7 @@ from app.routes.auth import router as auth_router
 from app.routes.agent import router as agent_router
 from app.core.dependencies import get_current_user
 from app.models.user import User
+from app.core.redis import set_metrics_cache, get_metrics_cache , delete_metrics_cache
 
 app = FastAPI(title=settings.APP_NAME)
 app.include_router(auth_router,prefix="/auth" , tags=["Authentication"])
@@ -96,9 +97,11 @@ def create_metric(metric_data : MetricCreate ,current_user: User = Depends(get_c
     if agent is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail = "Agent not found")
     new_metric = Metric(agent_id = metric_data.agent_id ,cpu_usage =  metric_data.cpu_usage , memory_usage = metric_data.memory_usage , disk_usage = metric_data.disk_usage)
+
     db.add(new_metric)
     db.commit()
     db.refresh(new_metric)
+    delete_metrics_cache(metric_data.agent_id)
 
     return new_metric
 
@@ -112,5 +115,15 @@ def get_agent_metric(agent_id: int, current_user: User = Depends(get_current_use
     agent = db.query(Agent).filter(Agent.id == agent_id , Agent.user_id == current_user.id).first()
     if agent is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="Agent not found")
+    cached_data = get_metrics_cache(agent_id)
+    if cached_data is not None:
+        return cached_data
+    
     response = db.query(Metric).filter(Metric.agent_id == agent_id).all()
-    return response
+    metrics_data = []
+    for metric in response:
+        metric = MetricResponse.model_validate(metric)
+        metrics_data.append(metric.model_dump(mode="json"))
+
+    set_metrics_cache(agent_id, metrics_data)
+    return metrics_data
