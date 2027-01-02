@@ -12,7 +12,7 @@ from app.routes.auth import router as auth_router
 from app.routes.agent import router as agent_router
 from app.core.dependencies import get_current_user
 from app.models.user import User
-from app.core.redis import set_metrics_cache, get_metrics_cache , delete_metrics_cache
+from app.core.redis import set_metrics_cache, get_metrics_cache , delete_metrics_cache , rate_limit
 
 app = FastAPI(title=settings.APP_NAME)
 app.include_router(auth_router,prefix="/auth" , tags=["Authentication"])
@@ -96,6 +96,9 @@ def create_metric(metric_data : MetricCreate ,current_user: User = Depends(get_c
     agent = db.query(Agent).filter(Agent.id == metric_data.agent_id, Agent.user_id == current_user.id).first()
     if agent is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail = "Agent not found")
+
+    if not rate_limit(agent.id):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,detail="Rate limit exceeded. Try again later.")
     new_metric = Metric(agent_id = metric_data.agent_id ,cpu_usage =  metric_data.cpu_usage , memory_usage = metric_data.memory_usage , disk_usage = metric_data.disk_usage)
 
     db.add(new_metric)

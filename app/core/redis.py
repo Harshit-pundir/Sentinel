@@ -23,3 +23,11 @@ def delete_metrics_cache(agent_id):
     key = f"agent:{agent_id}:metrics"
     redis_client.delete(key)
 
+def rate_limit(agent_id):
+    key = f"agent:{agent_id}:requests"
+    count = redis_client.incr(key)
+
+    if(count == 1):
+        redis_client.expire(key,60)
+    elif count > 10: return False
+    return True    
